@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { TabBar } from "@/components/TabBar";
 import { Hydrated } from "@/components/Hydrated";
+import { PollarBridge } from "@/components/PollarBridge";
 import { RegisterSW } from "@/components/RegisterSW";
 import { BRAND } from "@/config/brand";
 
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
         </div>
         <RegisterSW />
+        <PollarBridge />
         <Suspense>
           <TabBar />
         </Suspense>

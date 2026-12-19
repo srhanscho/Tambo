@@ -7,7 +7,7 @@ import { BRAND } from "@/config/brand";
 import { Icon, type IconName } from "@/components/Icon";
 import { ModeBadge } from "@/components/ModeBadge";
 import { db } from "@/lib/store";
-import { connectWallet, disconnectWallet, useWallet } from "@/lib/stellar/wallet";
+import { connectWallet, disconnectWallet, usePollarLogin, useWallet } from "@/lib/stellar/wallet";
 import { shortHash } from "@/lib/format";
 import { RoleCards } from "@/components/RoleSwitch";
 import { roleStore, WELCOME_KEY } from "@/lib/role";
@@ -23,6 +23,7 @@ export default function Perfil() {
   const router = useRouter();
   const role = roleStore.use();
   const address = useWallet();
+  const pollarLogin = usePollarLogin();
   const [err, setErr] = useState("");
   const [reset, setReset] = useState(0);
   return (
@@ -46,6 +47,12 @@ export default function Perfil() {
           </button>
         )}
       </div>
+      {!address && pollarLogin && (
+        <div className="soft-card space-y-3 p-4">
+          <p className="text-sm">¿No tienes wallet? Entra con tu correo o con Google y Pollar te crea una en Stellar Testnet.</p>
+          <button className="btn-primary w-full" onClick={pollarLogin}>Entrar con correo o Google</button>
+        </div>
+      )}
       <section className="space-y-3">
         <h2 className="font-display text-xl font-bold">Cambiar de vista</h2>
         <RoleCards current={role} />
