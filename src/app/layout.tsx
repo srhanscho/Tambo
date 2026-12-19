@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { TabBar } from "@/components/TabBar";
 import { Hydrated } from "@/components/Hydrated";
+import { RegisterSW } from "@/components/RegisterSW";
 import { BRAND } from "@/config/brand";
 
 const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["600", "700"] });
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Hydrated>{children}</Hydrated>
           </main>
         </div>
+        <RegisterSW />
         <Suspense>
           <TabBar />
         </Suspense>
