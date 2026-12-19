@@ -23,6 +23,14 @@ Tambó lleva a una organización comunitaria del Atlántico desde su fortalecimi
 | 4. Donación protegida | `/proyecto/[id]`: `fund-escrow` en USDC de testnet. Evidencia → `change-milestone-status`. Fundación → `approve-milestone` + `release-milestone-funds` |
 | 5. Transparencia | Tambor, totales (entró / liberado / en escrow), hashes con enlace a stellar.expert, ritmo único y certificado |
 
+## Sello Renova en la cadena (Soroban)
+
+Contrato desplegado en **testnet**: `CBYKZJYODPGFE5ADH47YTL4TDVWP64EVGHD6CN6APFPJ465VP43HZ2IO` ([explorador](https://stellar.expert/explorer/testnet/contract/CBYKZJYODPGFE5ADH47YTL4TDVWP64EVGHD6CN6APFPJ465VP43HZ2IO))
+
+- Funciones: `initialize(admin)`, `emitir(org_id)`, `revocar(org_id)` y `verificar(org_id) -> bool`. Solo la fundación puede emitir o revocar (`admin.require_auth()`).
+- Cada emisión o revocación publica un evento `SelloCambio` visible en el explorador.
+- Compilar y redesplegar: `bash scripts/deploy-sello.sh`. Pruebas: `cargo test` dentro de `contracts/sello-renova`.
+
 ## Reglas que cumplimos
 
 - **Ningún dato personal en la cadena.** Las donaciones guardan monto y hash. La evidencia sube solo su SHA-256. El sello guarda un hash de la organización.
