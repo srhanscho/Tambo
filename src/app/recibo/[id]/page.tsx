@@ -2,6 +2,7 @@
 import { useParams } from "next/navigation";
 import { BRAND } from "@/config/brand";
 import { RitmoBars } from "@/components/RitmoBars";
+import { TasaChip } from "@/components/TasaChip";
 import { useDB } from "@/lib/store";
 import { cop, explorerTx, shortHash, usd, usdToCop } from "@/lib/format";
 
@@ -48,6 +49,7 @@ export default function ReciboPage() {
         </div>
         <img src="/logo.svg" alt={BRAND.name} className="h-8" />
       </header>
+      <TasaChip />
       <RitmoBars hash={don.txHash} height={56} />
       <dl className="grid grid-cols-[110px_1fr] gap-y-2 text-sm">
         <dt className="text-noche/60">Proyecto</dt>
