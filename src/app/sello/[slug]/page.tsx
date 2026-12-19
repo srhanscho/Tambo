@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BRAND } from "@/config/brand";
@@ -20,6 +21,7 @@ export default function SelloPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PicoSeal org={org} />
+      <Link href={`/impacto/${org.slug}`} className="btn-ghost">Ver el impacto de {org.name}</Link>
       {!org.sello ? (
         <p className="card">Esta organización todavía no tiene el Sello {BRAND.program}.</p>
       ) : (
