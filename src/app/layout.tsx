@@ -22,8 +22,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${poppins.variable} ${inter.variable} h-full antialiased`}>
       <body className="min-h-full bg-[#ece4d0] font-sans">
+        <a href="#contenido" className="skip-link">Saltar al contenido</a>
         <div className="relative mx-auto min-h-screen max-w-[480px] bg-crema pb-[110px] shadow-[0_0_40px_#18133715]">
-          <main className="px-6 pt-6">
+          <main id="contenido" tabIndex={-1} className="px-6 pt-6 outline-none">
             <Hydrated>{children}</Hydrated>
           </main>
         </div>
