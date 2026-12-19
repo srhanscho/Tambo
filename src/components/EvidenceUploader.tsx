@@ -1,0 +1,109 @@
+"use client";
+import { useState } from "react";
+import type { Project } from "@/lib/types";
+import { db } from "@/lib/store";
+import { sha256File } from "@/lib/hash";
+import { reviewEvidence } from "@/lib/compa";
+import { submitEvidence } from "@/lib/escrow";
+import { cop } from "@/lib/format";
+
+type Msg = { from: "org" | "bot"; text: string };
+
+/**
+ * Sube la evidencia de un hito. En la cadena solo queda el hash SHA-256 del archivo,
+ * nunca la foto (que puede tener datos personales).
+ * Modo "whatsapp" simula que el líder la manda por chat y el bot la registra.
+ */
+export function EvidenceUploader({ project, idx }: { project: Project; idx: number }) {
+  const m = project.milestones[idx];
+  const [via, setVia] = useState<"web" | "whatsapp">("whatsapp");
+  const [amount, setAmount] = useState(m.amountCop);
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [chat, setChat] = useState<Msg[]>([]);
+  const [err, setErr] = useState("");
+
+  if (m.status !== "pendiente") return null;
+
+  async function send() {
+    if (!file) return;
+    setBusy(true);
+    setErr("");
+    const push = (x: Msg) => setChat((c) => [...c, x]);
+    try {
+      if (via === "whatsapp") {
+        push({ from: "org", text: `📷 ${file.name} · Factura hito ${idx + 1} por ${cop(amount)}` });
+        await new Promise((r) => setTimeout(r, 600));
+        push({ from: "bot", text: "Recibido, mi llave. Calculando la huella del archivo…" });
+      }
+      const sha = await sha256File(file);
+      const compa = reviewEvidence({
+        fileName: file.name,
+        fileType: file.type,
+        sizeBytes: file.size,
+        sha256: sha,
+        declaredAmount: amount,
+        milestone: m,
+        milestoneIndex: idx,
+        project,
+      });
+      const r = await submitEvidence(project, idx, `sha256:${sha}`);
+      const milestones = project.milestones.map((x, i) =>
+        i === idx
+          ? {
+              ...x,
+              status: "en_revision" as const,
+              evidence: {
+                fileName: file.name,
+                sha256: sha,
+                via,
+                declaredAmount: amount,
+                txHash: r.txHash,
+                at: new Date().toISOString(),
+                compa,
+              },
+            }
+          : x,
+      );
+      db.upsertProject({ ...project, milestones });
+      if (via === "whatsapp") {
+        push({ from: "bot", text: `✅ Huella guardada en Stellar: ${sha.slice(0, 10)}… La fundación ya la puede revisar.` });
+        push({ from: "bot", text: `🤖 Compa dice: ${compa.message}` });
+      }
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mt-3 space-y-3 rounded-2xl border-2 border-dashed border-noche/20 p-3">
+      <div className="flex gap-1 text-sm">
+        {(["whatsapp", "web"] as const).map((v) => (
+          <button key={v} onClick={() => setVia(v)} className={`rounded-full px-3 py-1 font-bold ${via === v ? "bg-noche text-crema" : "bg-noche/5"}`}>
+            {v === "whatsapp" ? "📱 Por WhatsApp" : "💻 En la web"}
+          </button>
+        ))}
+      </div>
+      {via === "whatsapp" && chat.length > 0 && (
+        <div className="space-y-2 rounded-2xl bg-[#ECE5DD] p-3 text-sm">
+          {chat.map((c, i) => (
+            <p key={i} className={`max-w-[85%] rounded-xl px-3 py-1.5 shadow-sm ${c.from === "org" ? "ml-auto bg-[#DCF8C6]" : "bg-white"}`}>
+              {c.text}
+            </p>
+          ))}
+        </div>
+      )}
+      <div className="grid gap-2 sm:grid-cols-[1fr_160px_auto]">
+        <input className="input text-sm" type="file" accept="image/*,application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+        <input className="input text-sm" type="number" value={amount} onChange={(e) => setAmount(Number(e.target.value))} title="Monto de la factura" />
+        <button className="btn-primary text-sm" disabled={!file || busy} onClick={send}>
+          {busy ? "Enviando…" : "Enviar evidencia"}
+        </button>
+      </div>
+      <p className="text-xs text-noche/50">Solo la huella (hash) del archivo va a la cadena. La foto se queda con la fundación.</p>
+      {err && <p className="text-sm text-coral">{err}</p>}
+    </div>
+  );
+}
