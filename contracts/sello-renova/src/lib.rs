@@ -75,7 +75,9 @@ impl SelloRenova {
     /// Publica un evento `("sello", "revocado")` para el explorador.
     pub fn revocar(env: Env, org_id: Symbol) {
         Self::require_admin(&env);
-        env.storage().persistent().remove(&DataKey::Sello(org_id.clone()));
+        env.storage()
+            .persistent()
+            .remove(&DataKey::Sello(org_id.clone()));
         SelloCambio {
             accion: symbol_short!("revocado"),
             org_id: org_id.clone(),

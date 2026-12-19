@@ -1,11 +1,11 @@
 //! Pruebas del ciclo completo del Sello Renova:
 //! emitir, verificar, revocar y rechazo de quien no es la fundación.
+use sello_renova::{SelloRenova, SelloRenovaClient};
 use soroban_sdk::{
     symbol_short,
     testutils::{Address as _, Events},
     Address, Env, Symbol,
 };
-use sello_renova::{SelloRenova, SelloRenovaClient};
 
 /// Crea el entorno con el contrato inicializado como la fundación.
 fn setup() -> (Env, Address, SelloRenovaClient<'static>) {
@@ -62,4 +62,19 @@ fn test_emitir_rechaza_cuenta_distinta_al_admin() {
     // Sin autorización de la fundación en la invocación, emitir debe fallar.
     env.mock_auths(&[]);
     client.emitir(&symbol_short!("org3"));
+}
+
+#[test]
+#[should_panic]
+fn test_revocar_rechaza_cuenta_distinta_al_admin() {
+    let env = Env::default();
+    let admin = Address::generate(&env);
+    let contract_id = env.register(SelloRenova, ());
+    let client = SelloRenovaClient::new(&env, &contract_id);
+    env.mock_all_auths();
+    client.initialize(&admin);
+    client.emitir(&symbol_short!("org4"));
+    // Solo la fundación puede revocar: sin su autorización debe fallar.
+    env.mock_auths(&[]);
+    client.revocar(&symbol_short!("org4"));
 }
