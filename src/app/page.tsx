@@ -30,8 +30,8 @@ export default function Inicio() {
   const anySimulated = d.projects.some((p) => p.simulated);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-start justify-between">
+    <div className="vista-amplia space-y-4 lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_1fr] lg:items-start lg:gap-x-6 lg:gap-y-4 lg:space-y-0">
+      <div className="flex items-start justify-between lg:col-span-2">
         <div>
           <h1 className="h-screen-title">¡Hola!</h1>
           <p className="flex items-center gap-1 text-sm">
@@ -42,8 +42,8 @@ export default function Inicio() {
       </div>
 
       {featured && (
-        <Link href={`/proyecto/${featured.id}`} className="soft-card block">
-          <div className="art-hero h-28" role="img" aria-label="Tambores, maracas y el puente Pumarejo" />
+        <Link href={`/proyecto/${featured.id}`} className="soft-card block lg:row-span-3">
+          <div className="art-hero h-28 lg:h-48" role="img" aria-label="Tambores, maracas y el puente Pumarejo" />
           <div className="p-4">
             <h2 className="font-display text-xl leading-[25px] font-bold tracking-tight">{featured.title}</h2>
             <div className="mt-2 flex justify-between text-sm">
@@ -74,13 +74,13 @@ export default function Inicio() {
         </Link>
       )}
 
-      <div className="flex items-center justify-between pt-2">
+      <div className="flex items-center justify-between pt-2 lg:col-start-2 lg:pt-0">
         <h2 className="font-display text-xl font-bold">Más causas</h2>
         <Link href="/causas" className="flex h-11 items-center gap-1.5 text-sm font-bold">
           Ver todas <Icon name="right" size={16} />
         </Link>
       </div>
-      <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-2">
+      <div className="-mx-6 flex gap-2 overflow-x-auto px-6 pb-2 lg:col-start-2 lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:p-0 lg:[&>a]:w-full">
         {others.map((p, i) => (
           <Link key={p.id} href={`/proyecto/${p.id}`} className="soft-card flex h-20 w-[152px] shrink-0 items-center gap-2 rounded-[20px] p-2.5">
             <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${CHIP[i % 3].bg}`}>
@@ -94,7 +94,7 @@ export default function Inicio() {
         </Link>
       </div>
 
-      <Link href="/mapa" className="soft-card flex items-center gap-3.5">
+      <Link href="/mapa" className="soft-card flex items-center gap-3.5 lg:col-start-2">
         <MiniMapa />
         <div className="flex-1">
           <h3 className="font-display font-bold">En el Atlántico</h3>
