@@ -1,0 +1,77 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { CircleButton, Icon, Pill, type IconName } from "@/components/Icon";
+import { RitmoBars } from "@/components/RitmoBars";
+import { useDB } from "@/lib/store";
+import { cop, explorerTx, usdToCop } from "@/lib/format";
+import type { Project } from "@/lib/types";
+
+type Estado = { label: string; icon: IconName; tone: "mango" | "coral" | "caribe" };
+
+// Distingue registro del aporte, entrega de fondos y uso documentado (guía de voz).
+function estado(p?: Project): Estado {
+  if (p && p.milestones.every((m) => m.status === "liberado")) return { label: "Uso documentado", icon: "file", tone: "caribe" };
+  if (p && p.milestones.some((m) => m.status === "liberado")) return { label: "Entregado", icon: "heart", tone: "coral" };
+  return { label: "Registrado", icon: "check", tone: "mango" };
+}
+
+/** 07 · Mi ritmo: historial de aportes hechos desde este navegador. */
+export default function MiRitmo() {
+  const d = useDB();
+  const router = useRouter();
+  const dons = [...d.donations].sort((a, b) => b.at.localeCompare(a.at));
+  const ejemplo = dons.some((x) => x.simulated);
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <h1 className="h-screen-title">Mi ritmo</h1>
+        <CircleButton icon="bell" label="Novedades" onClick={() => router.push("/novedades")} />
+      </div>
+      <div className="mt-2 flex justify-between text-sm">
+        <span>Historial de aportes</span>
+        <span>{ejemplo ? "Ejemplo · COP" : "COP"}</span>
+      </div>
+      {dons.length === 0 ? (
+        <p className="mt-8 text-center text-noche/70">
+          Aún no tienes aportes. <Link className="font-bold underline" href="/causas">Explora causas</Link>
+        </p>
+      ) : (
+        <div className="relative mt-5 pl-8 before:absolute before:top-[18px] before:bottom-16 before:left-2 before:w-[3px] before:bg-noche">
+          {dons.map((x, i) => {
+            const p = d.projects.find((y) => y.id === x.projectId);
+            const e = estado(p);
+            const pendiente = e.label === "Registrado";
+            return (
+              <div key={x.id} className="soft-card relative mb-3.5 overflow-visible p-4 before:absolute before:top-[21px] before:-left-8 before:h-[13px] before:w-[13px] before:rounded-full before:border-[3px] before:border-noche before:bg-mango">
+                <div className="flex items-center justify-between">
+                  <Pill icon={e.icon} tone={e.tone}>{e.label}</Pill>
+                  <small className="text-sm">{new Date(x.at).toLocaleDateString("es-CO", { day: "2-digit", month: "short" })}</small>
+                </div>
+                <h3 className="mt-2.5 font-display font-bold">{p?.title ?? "Causa"}</h3>
+                <RitmoBars hash={x.txHash} height={34} mode="acento" seed={i} count={36} />
+                <Link href={`/ritmo/${x.txHash}`} className="flex items-center justify-between">
+                  <b>{cop(usdToCop(x.amountUsd))}</b>
+                  <Icon name={pendiente ? "clock" : "right"} size={18} />
+                </Link>
+                {pendiente && (
+                  <>
+                    <hr className="my-2 border-noche/15" />
+                    <small className="text-sm">En custodia hasta aprobar el hito.</small>
+                    {x.simulated ? (
+                      <span className="flex h-11 items-center text-sm text-noche/50">Transacción de prueba</span>
+                    ) : (
+                      <a href={explorerTx(x.txHash)} target="_blank" rel="noreferrer" className="flex h-11 items-center gap-1.5 text-sm font-bold">
+                        Ver en Stellar <Icon name="out" size={16} />
+                      </a>
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
