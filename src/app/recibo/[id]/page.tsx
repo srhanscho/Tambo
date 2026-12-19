@@ -3,18 +3,23 @@ import { useParams } from "next/navigation";
 import { BRAND } from "@/config/brand";
 import { RitmoBars } from "@/components/RitmoBars";
 import { TasaChip } from "@/components/TasaChip";
+import { useTasa } from "@/lib/useTasa";
 import { useDB } from "@/lib/store";
-import { cop, explorerTx, shortHash, usd, usdToCop } from "@/lib/format";
+import { cop, explorerTx, shortHash, usd } from "@/lib/format";
 
 // Recibo imprimible de un aporte. Se guarda como PDF desde el diálogo de impresión
 // y también se descarga como JSON para verificarlo contra la transacción en Stellar.
 export default function ReciboPage() {
   const { id } = useParams<{ id: string }>();
   const d = useDB();
+  // El escrow se mueve en USDC; el valor en pesos es informativo y usa la misma tasa que se muestra.
+  const { copPerUsd, live } = useTasa();
   const don = d.donations.find((x) => x.txHash === id || x.id === id);
   const p = don && d.projects.find((x) => x.id === don.projectId);
   const org = p && d.orgs.find((o) => o.slug === p.orgSlug);
   if (!don || !p) return <p>No encontramos este aporte.</p>;
+  const totalUsd = don.amountUsd + don.napaUsd;
+  const totalCop = Math.round(totalUsd * copPerUsd);
 
   const data = {
     tipo: "recibo-tambo",
@@ -23,7 +28,9 @@ export default function ReciboPage() {
     organizacion: org?.name ?? "",
     montoUsd: don.amountUsd,
     napaUsd: don.napaUsd,
-    montoCopAprox: usdToCop(don.amountUsd + don.napaUsd),
+    montoCopAprox: totalCop,
+    tasaCopPorUsd: copPerUsd,
+    tasaDelDia: live,
     fecha: don.at,
     transaccion: don.txHash,
     simulado: don.simulated,
@@ -44,7 +51,7 @@ export default function ReciboPage() {
       <header className="flex items-start justify-between">
         <div>
           <p className="text-xs tracking-[0.25em] text-coral uppercase">{BRAND.name} · Recibo</p>
-          <h1 className="font-display text-2xl font-bold">{cop(usdToCop(don.amountUsd + don.napaUsd))}</h1>
+          <h1 className="font-display text-2xl font-bold">≈ {cop(totalCop)}</h1>
           <p className="text-sm text-noche/60">{usd(don.amountUsd)}{don.napaUsd > 0 && ` + ñapa ${usd(don.napaUsd)}`}</p>
         </div>
         <img src="/logo.svg" alt={BRAND.name} className="h-8" />
@@ -56,6 +63,10 @@ export default function ReciboPage() {
         <dd className="font-semibold">{p.title}</dd>
         <dt className="text-noche/60">Organización</dt>
         <dd>{org?.name}</dd>
+        <dt className="text-noche/60">Total</dt>
+        <dd>
+          {usd(totalUsd)} · 1 USD ≈ {cop(copPerUsd)}
+        </dd>
         <dt className="text-noche/60">Fecha</dt>
         <dd>{new Date(don.at).toLocaleString("es-CO")}</dd>
         <dt className="text-noche/60">Transacción</dt>
