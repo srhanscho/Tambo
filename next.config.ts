@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // El panel de la fundación vivía en /admin.
+  redirects: async () => [{ source: "/admin", destination: "/fundacion", permanent: false }],
   turbopack: {
     rules: {
       "*.css": {
