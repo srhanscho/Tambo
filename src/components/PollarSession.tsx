@@ -15,14 +15,16 @@ export default function PollarSession() {
 }
 
 function Sync() {
-  const { wallets, getClient, logout, openLoginModal } = usePollar();
+  const { wallets, getClient, logout, openLoginModal, configStatus } = usePollar();
   // Las wallets passkey (smart) firman por otro camino y no sirven para los XDR de Trustless Work.
   const address = wallets.find((w) => (!w.chain || w.chain === "STELLAR") && w.custody !== "smart")?.address;
 
+  // El botón de ingreso aparece solo cuando Pollar acepta este dominio y responde su configuración.
   useEffect(() => {
+    if (configStatus !== "ready") return;
     setPollarLogin(openLoginModal);
     return () => setPollarLogin(null);
-  }, [openLoginModal]);
+  }, [configStatus, openLoginModal]);
 
   useEffect(() => {
     if (!address) return;
