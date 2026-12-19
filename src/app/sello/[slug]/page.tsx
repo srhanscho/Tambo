@@ -24,11 +24,11 @@ export default function SelloPage() {
         <p className="card">Esta organización todavía no tiene el Sello {BRAND.program}.</p>
       ) : (
         <div className="card space-y-3 text-sm">
-          <p className="font-display text-xl font-extrabold">Verificación en Stellar</p>
+          <p className="font-display text-xl font-bold">Verificación en Stellar</p>
           {check === null ? (
             <p>Consultando la cadena…</p>
           ) : check.ok ? (
-            <p className="rounded-2xl bg-manglar p-3 font-bold text-white">✅ Verificado: la cuenta de {BRAND.foundation} tiene esta entrada y el hash coincide.</p>
+            <p className="rounded-2xl bg-caribe p-3 font-bold text-noche">✅ Verificado: la cuenta de {BRAND.foundation} tiene esta entrada y el hash coincide.</p>
           ) : (
             <p className="rounded-2xl bg-mango/40 p-3">⚠️ {check.reason}</p>
           )}
@@ -43,7 +43,7 @@ export default function SelloPage() {
               <>
                 <dt className="font-sans font-bold">Emisor</dt>
                 <dd>
-                  <a className="text-mar underline" href={explorerAccount(org.sello.issuer)} target="_blank" rel="noreferrer">{org.sello.issuer}</a>
+                  <a className="text-noche underline" href={explorerAccount(org.sello.issuer)} target="_blank" rel="noreferrer">{org.sello.issuer}</a>
                 </dd>
               </>
             )}

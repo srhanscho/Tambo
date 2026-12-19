@@ -55,13 +55,13 @@ export const SEED: DB = {
             at: "2026-12-12T16:20:00.000Z",
             compa: {
               verdict: "ok",
-              message: "¡Ajá! Esta factura sí cuadra con el hito 2 ✅ Monto en orden y soporte claro. Dale, fundación.",
+              message: "¡Ajá! Esta factura sí cuadra con la etapa 2 ✅ Monto en orden y soporte claro. Dale, fundación.",
               checks: [
                 { label: "Es foto o PDF", ok: true },
                 { label: "Tamaño razonable", ok: true },
                 { label: "Parece un soporte de compra", ok: true },
                 { label: "Monto cerca de $ 400.000", ok: true },
-                { label: "No se usó en otro hito", ok: true },
+                { label: "No se usó en otra etapa", ok: true },
               ],
             },
           },

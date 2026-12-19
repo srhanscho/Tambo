@@ -24,17 +24,17 @@ export function reviewEvidence(opts: {
     { label: "Tamaño razonable", ok: sizeBytes > 10_000 && sizeBytes < 15_000_000 },
     { label: "Parece un soporte de compra", ok: KEYWORDS.some((k) => name.includes(k)) },
     { label: `Monto cerca de ${cop(milestone.amountCop)}`, ok: diff <= 0.1 },
-    { label: "No se usó en otro hito", ok: !reused },
+    { label: "No se usó en otra etapa", ok: !reused },
   ];
   const fails = checks.filter((c) => !c.ok).length;
   const n = milestoneIndex + 1;
   if (reused)
-    return { verdict: "rechazar", checks, message: `Eche, compa, esta misma foto ya la mandaron en otro hito. Así no, mi llave 🙅🏽` };
+    return { verdict: "rechazar", checks, message: `Eche, compa, esta misma foto ya la mandaron en otra etapa. Así no, mi llave 🙅🏽` };
   if (fails === 0)
-    return { verdict: "ok", checks, message: `¡Ajá! Esta factura sí cuadra con el hito ${n} ✅ Monto en orden y soporte claro. Dale, fundación.` };
+    return { verdict: "ok", checks, message: `¡Ajá! Esta factura sí cuadra con la etapa ${n} ✅ Monto en orden y soporte claro. Dale, fundación.` };
   if (fails <= 2)
     return { verdict: "revisar", checks, message: `Mmm, vamos bien pero hay cositas: ${checks.filter((c) => !c.ok).map((c) => c.label.toLowerCase()).join(", ")}. Échenle un ojo antes de aprobar 👀` };
-  return { verdict: "rechazar", checks, message: `Uy no, compa, esto no me cuadra pa'l hito ${n}. Manden la factura bien tomada y con el monto 📸` };
+  return { verdict: "rechazar", checks, message: `Uy no, compa, esto no me cuadra pa' la etapa ${n}. Manden la factura bien tomada y con el monto 📸` };
 }
 
 export function suggestCampaign(goalCop: number, item: string) {
@@ -42,7 +42,7 @@ export function suggestCampaign(goalCop: number, item: string) {
   const b = Math.round((goalCop * 0.25) / 10_000) * 10_000;
   const c = goalCop - a - b;
   return {
-    message: `¿Qué necesitan, mi llave? ¿${item || "los tambores"}? De una. Partámoslo en 3 hitos: la compra grande primero y lo demás contra evidencia. Así el donante ve que cada peso se usó.`,
+    message: `¿Qué necesitan, mi llave? ¿${item || "los tambores"}? De una. Partámoslo en 3 etapas: la compra grande primero y lo demás contra evidencia. Así el donante ve que cada peso se usó.`,
     milestones: [
       { title: `Compra principal: ${item || "tambores"}`, amountCop: a },
       { title: "Equipo complementario", amountCop: b },

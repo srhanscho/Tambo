@@ -1,10 +1,8 @@
-// Todo lo que tiene que ver con el nombre y la identidad vive aquí.
-// Si el equipo cambia el nombre, solo hay que tocar este archivo.
+// Todo lo que tiene que ver con el nombre y la identidad vive aquí (ver Tambo-Marca-v2).
 export const BRAND = {
   name: "Tambó",
-  slogan: "Cada peso donado suena",
-  pitch:
-    "Donaciones protegidas en escrow sobre Stellar, liberadas por hitos y verificables por cualquiera. Y cada aporte se escucha.",
+  slogan: "Cada aporte tiene su ritmo",
+  pitch: "Donaciones para proyectos comunitarios del Caribe colombiano. Tu aporte queda protegido y se entrega por etapas, cuando la organización muestra en qué lo usó.",
   foundation: "Reciclando Sonrisas",
   program: "Renova",
   assistant: "Compa",
@@ -13,10 +11,10 @@ export const BRAND = {
 } as const;
 
 export const COLORS = {
+  noche: "#181337",
+  crema: "#FFF8E7",
   mango: "#FFC93C",
   coral: "#FF5A5F",
-  manglar: "#1B998B",
-  mar: "#2E86AB",
-  crema: "#FFF8EC",
-  noche: "#1F1B2E",
+  caribe: "#00C7BC",
+  fucsia: "#EB087C",
 } as const;

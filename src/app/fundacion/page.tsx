@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BRAND } from "@/config/brand";
 import { PicoSeal } from "@/components/PicoSeal";
+import { Mascota } from "@/components/Mascota";
 import { ModeBadge } from "@/components/ModeBadge";
 import { TxLink } from "@/components/TxLink";
 import { db, modulesDone, projectTotals, useDB } from "@/lib/store";
@@ -65,7 +66,7 @@ export default function FundacionPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-bold text-noche/50 uppercase">Panel de {BRAND.foundation}</p>
-          <h1 className="font-display text-4xl font-extrabold">Fundación</h1>
+          <h1 className="font-display text-4xl font-bold">Fundación</h1>
         </div>
         <div className="flex items-center gap-2">
           <ModeBadge />
@@ -75,14 +76,22 @@ export default function FundacionPage() {
       {err && <p className="card border-coral text-coral">{err}</p>}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <Kpi label="Total en escrow" value={cop(usdToCop(inTotal))} />
+        <Kpi label="Aportes registrados" value={cop(usdToCop(inTotal))} />
         <Kpi label="Fondo común (ñapas)" value={usd(napaTotal)} />
-        <Kpi label="Evidencias por revisar" value={String(queue.length)} />
+        <Kpi label="Soportes por revisar" value={String(queue.length)} />
       </div>
 
       <section className="space-y-3">
-        <h2 className="font-display text-2xl font-extrabold">Evidencias por aprobar</h2>
-        {queue.length === 0 && <p className="card text-noche/60">No hay evidencias pendientes. Todo al día ✌🏽</p>}
+        <h2 className="font-display text-2xl font-bold">Soportes de uso por revisar</h2>
+        {queue.length === 0 && (
+          <div className="card flex items-center gap-4">
+            <Mascota pose="duerme" size={128} />
+            <div>
+              <p className="font-display text-xl font-bold">Sin novedades</p>
+              <p className="text-noche/70">No hay soportes por revisar. Todo al día.</p>
+            </div>
+          </div>
+        )}
         {queue.map(({ p, m, i }) => {
           const org = d.orgs.find((o) => o.slug === p.orgSlug);
           const t = projectTotals(d, p.id);
@@ -91,7 +100,7 @@ export default function FundacionPage() {
             <div key={`${p.id}-${i}`} className="card grid gap-4 md:grid-cols-[1fr_300px]">
               <div className="space-y-2">
                 <p className="text-sm text-noche/60">{org?.name} · <Link className="underline" href={`/proyecto/${p.id}`}>{p.title}</Link></p>
-                <p className="font-display text-xl font-extrabold">Hito {i + 1}: {m.title} · {cop(m.amountCop)}</p>
+                <p className="font-display text-xl font-bold">Etapa {i + 1}: {m.title} · {cop(m.amountCop)}</p>
                 {m.evidence && (
                   <>
                     <p className="text-sm">📎 {m.evidence.fileName} {m.evidence.via === "whatsapp" && "· vía WhatsApp"} · factura por {cop(m.evidence.declaredAmount || 0)}</p>
@@ -99,17 +108,17 @@ export default function FundacionPage() {
                     <TxLink hash={m.evidence.txHash} simulated={p.simulated} label="evidencia" />
                   </>
                 )}
-                {!enough && <p className="text-sm text-coral">Ojo: el escrow todavía no tiene fondos suficientes para este hito.</p>}
+                {!enough && <p className="text-sm text-coral">Ojo: todavía no hay aportes suficientes para entregar esta etapa.</p>}
                 <div className="flex gap-2 pt-2">
                   <button className="btn-primary" disabled={!!busy} onClick={() => aprobar(p, i)}>
-                    {busy === `${p.id}-${i}` ? "Firmando…" : "✓ Aprobar y liberar"}
+                    {busy === `${p.id}-${i}` ? "Firmando…" : "✓ Aprobar y entregar fondos"}
                   </button>
-                  <button className="btn-ghost" disabled={!!busy} onClick={() => rechazar(p, i)}>Pedir otra evidencia</button>
+                  <button className="btn-ghost" disabled={!!busy} onClick={() => rechazar(p, i)}>Pedir otro soporte</button>
                 </div>
               </div>
               {m.evidence?.compa && (
                 <div className="space-y-2 rounded-3xl bg-noche p-4 text-crema">
-                  <p className="font-display text-lg font-extrabold">🤖 {BRAND.assistant} revisó</p>
+                  <p className="font-display text-lg font-bold">🤖 {BRAND.assistant} revisó</p>
                   <p className="text-sm">{m.evidence.compa.message}</p>
                   <ul className="space-y-1 text-xs">
                     {m.evidence.compa.checks.map((c) => (
@@ -124,7 +133,7 @@ export default function FundacionPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-2xl font-extrabold">Sellos {BRAND.program}</h2>
+        <h2 className="font-display text-2xl font-bold">Sellos {BRAND.program}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           {d.orgs.map((o) => (
             <div key={o.slug} className="space-y-2">
@@ -145,13 +154,13 @@ export default function FundacionPage() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-display text-2xl font-extrabold">Certificados de donación</h2>
+        <h2 className="font-display text-2xl font-bold">Certificados de donación</h2>
         <p className="text-sm text-noche/60">La fundación verifica al donante por fuera de la cadena (prevención de lavado) y emite el certificado con el hash como soporte.</p>
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {d.donations.map((x) => (
             <li key={x.id} className="flex items-center justify-between rounded-2xl border-2 border-noche/10 bg-white px-4 py-2 text-sm">
               <span className="font-bold">{usd(x.amountUsd)}</span>
-              <Link href={`/certificado/${x.txHash}`} className="chip bg-mar/10 text-mar">Certificado</Link>
+              <Link href={`/certificado/${x.txHash}`} className="chip bg-caribe/10 text-noche">Certificado</Link>
             </li>
           ))}
         </ul>
@@ -174,7 +183,7 @@ function confirmReset() {
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
     <div className="card">
-      <p className="font-display text-3xl font-extrabold">{value}</p>
+      <p className="font-display text-3xl font-bold">{value}</p>
       <p className="text-xs font-semibold tracking-wide text-noche/60 uppercase">{label}</p>
     </div>
   );

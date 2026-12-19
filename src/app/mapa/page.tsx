@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useDB } from "@/lib/store";
+import { Mascota } from "@/components/Mascota";
 import { hit } from "@/lib/audio/drums";
 import { COLORS } from "@/config/brand";
 
@@ -49,17 +50,20 @@ export default function MapaPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-4xl font-extrabold">El Atlántico sonando</h1>
+          <h1 className="font-display text-4xl font-bold">El Atlántico sonando</h1>
           <p className="text-noche/70">Cada organización es un tambor en su municipio. Las que tienen más actividad suenan más fuerte.</p>
         </div>
+        <div className="flex items-center gap-3">
+        <Mascota pose="investiga" size={112} />
         <button className="btn-primary" onClick={() => d.orgs.forEach((o, i) => tocar(o.slug, i * 0.45))}>🔊 Tocar el mapa</button>
+        </div>
       </div>
       <div className="card overflow-hidden p-0">
-        <svg viewBox="0 0 560 600" className="mx-auto h-auto max-h-[70vh] w-full bg-mar/10">
-          <text x={40} y={40} className="font-display" fontSize={22} fill={COLORS.mar} opacity={0.6}>Mar Caribe</text>
+        <svg viewBox="0 0 560 600" className="mx-auto h-auto max-h-[70vh] w-full bg-caribe/10">
+          <text x={40} y={40} className="font-display" fontSize={22} fill={COLORS.caribe} opacity={0.6}>Mar Caribe</text>
           <path d="M60 140 C140 60 260 30 380 40 L470 110 L520 330 L470 470 L400 560 L300 580 L210 520 L150 420 L120 300 Z" fill={COLORS.crema} stroke={COLORS.noche} strokeWidth={3} />
-          <path d="M470 110 C490 250 500 380 420 580" stroke={COLORS.mar} strokeWidth={10} fill="none" opacity={0.5} />
-          <text x={480} y={260} fontSize={12} fill={COLORS.mar} transform="rotate(80 480 260)">Río Magdalena</text>
+          <path d="M470 110 C490 250 500 380 420 580" stroke={COLORS.caribe} strokeWidth={10} fill="none" opacity={0.5} />
+          <text x={480} y={260} fontSize={12} fill={COLORS.caribe} transform="rotate(80 480 260)">Río Magdalena</text>
           {Object.entries(MUNICIPIOS).map(([n, [lon, lat]]) => (
             <g key={n}>
               <circle cx={X(lon)} cy={Y(lat)} r={3} fill={COLORS.noche} opacity={0.4} />

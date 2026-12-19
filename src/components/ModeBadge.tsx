@@ -12,10 +12,10 @@ export function ModeBadge() {
   }, [address]);
   if (!mode) return null;
   return mode.real ? (
-    <span className="chip border-manglar bg-manglar/10 text-manglar">● Stellar Testnet en vivo</span>
+    <span className="chip border-caribe bg-caribe/10 text-noche">● Conectado a Stellar Testnet</span>
   ) : (
     <span className="chip border-mango bg-mango/20" title={mode.reason}>
-      ● Modo demo · {mode.reason}
+      ● Modo de prueba con datos de ejemplo
     </span>
   );
 }

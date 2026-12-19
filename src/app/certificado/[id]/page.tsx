@@ -17,7 +17,7 @@ export default function CertificadoPage() {
       <div className="card space-y-4 p-8">
         <div className="pico-pattern h-2 rounded-full" />
         <p className="font-display text-sm tracking-[0.3em] text-coral uppercase">{BRAND.foundation}</p>
-        <h1 className="font-display text-3xl font-extrabold">Certificado de donación</h1>
+        <h1 className="font-display text-3xl font-bold">Certificado de donación</h1>
         <p>
           Certificamos que se recibió una donación por <b>{usd(don.amountUsd)}</b> (≈ {cop(usdToCop(don.amountUsd))}) con destino al proyecto <b>“{p.title}”</b> de {org?.name}, protegida en un escrow sobre la red Stellar y liberada únicamente contra evidencia aprobada.
         </p>

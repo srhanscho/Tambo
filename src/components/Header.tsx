@@ -1,11 +1,12 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BRAND } from "@/config/brand";
 import { WalletButton } from "./WalletButton";
 
 const NAV = [
-  { href: "/", label: "Proyectos" },
+  { href: "/", label: "Causas" },
   { href: "/organizacion", label: "Organización" },
   { href: "/fundacion", label: "Fundación" },
   { href: "/mapa", label: "Mapa" },
@@ -18,8 +19,8 @@ export function Header() {
       <div className="pico-pattern h-1.5" />
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
         <Link href="/" className="flex items-center gap-2">
-          <span className="grid h-10 w-10 place-items-center rounded-2xl border-2 border-noche bg-mango text-xl">🥁</span>
-          <span className="font-display text-2xl font-extrabold">{BRAND.name}</span>
+          <Image src="/mascota/original.png" width={44} height={44} alt="" priority />
+          <span className="font-display text-2xl font-bold">{BRAND.name}</span>
         </Link>
         <nav className="hidden flex-1 items-center gap-1 md:flex">
           {NAV.map((n) => (

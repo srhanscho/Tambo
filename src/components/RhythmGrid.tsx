@@ -1,7 +1,7 @@
 "use client";
 import { VOICES, VOICE_LABEL, type Pattern } from "@/lib/audio/drums";
 
-const COLORS = ["bg-coral", "bg-mango", "bg-manglar", "bg-mar"];
+const COLORS = ["bg-coral", "bg-mango", "bg-caribe", "bg-caribe"];
 
 /** Partitura de puntos: 4 voces x 16 pasos. */
 export function RhythmGrid({ pattern, active = -1, compact = false }: { pattern: Pattern; active?: number; compact?: boolean }) {

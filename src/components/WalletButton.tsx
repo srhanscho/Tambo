@@ -9,7 +9,7 @@ export function WalletButton() {
   if (address)
     return (
       <button className="btn-ghost text-sm" onClick={disconnectWallet} title="Desconectar">
-        <span className="h-2 w-2 rounded-full bg-manglar" /> {shortHash(address, 4)}
+        <span className="h-2 w-2 rounded-full bg-caribe" /> {shortHash(address, 4)}
       </button>
     );
   return (

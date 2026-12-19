@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { BRAND } from "@/config/brand";
 import { RhythmGrid } from "@/components/RhythmGrid";
+import { Mascota } from "@/components/Mascota";
 import { TxLink } from "@/components/TxLink";
 import { ritmoFromHash } from "@/lib/audio/ritmo";
 import { play, stopAll } from "@/lib/audio/drums";
@@ -27,11 +28,11 @@ export default function RitmoPage() {
         <div className="space-y-5 p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="font-display text-xs tracking-[0.3em] text-mango uppercase">Ritmo único · {BRAND.name}</p>
-              <p className="font-display text-3xl font-extrabold">{don ? `Un golpe de ${usd(don.amountUsd)}` : "Ritmo de una transacción"}</p>
+              <p className="font-display text-sm tracking-[0.2em] text-mango uppercase">Tu recibo · {BRAND.name}</p>
+              <p className="font-display text-3xl font-bold">{don ? `Tu aporte de ${usd(don.amountUsd)} tiene su ritmo` : "El ritmo de esta transacción"}</p>
               {project && <p className="text-crema/70">para “{project.title}”</p>}
             </div>
-            <span className="rounded-2xl bg-mango px-3 py-1 font-display font-extrabold text-noche">{pattern.bpm} BPM</span>
+            <div className="flex flex-col items-center gap-1"><Mascota pose="baila" size={112} /><span className="rounded-2xl bg-mango px-3 py-1 font-display font-bold text-noche">{pattern.bpm} BPM</span></div>
           </div>
           <div className="rounded-2xl bg-crema p-4">
             <RhythmGrid pattern={pattern} active={step} />
@@ -63,19 +64,19 @@ export default function RitmoPage() {
               {copied ? "¡Link copiado!" : "Compartir"}
             </button>
           </div>
-          <p className="font-mono text-xs break-all text-crema/60">{hash}</p>
+          <details className="text-sm text-crema/70"><summary className="cursor-pointer">Detalle técnico</summary><p className="mt-1 font-mono text-xs break-all">{hash}</p></details>
           <div className="flex flex-wrap items-center gap-2 text-sm text-crema/80">
-            <TxLink hash={hash} simulated={don?.simulated} label="ver en Stellar" />
+            <TxLink hash={hash} simulated={don?.simulated} label="ver transacción" />
           </div>
         </div>
       </div>
       <div className="card space-y-2 text-sm">
-        <p className="font-display text-lg font-extrabold">¿Cómo se verifica?</p>
+        <p className="font-display text-lg font-bold">¿Cómo lo compruebas?</p>
         <p>
           Este ritmo sale solo del hash de la transacción. Copia el hash desde el explorador de Stellar, pégalo en <code className="rounded bg-crema px-1">/ritmo/&lt;hash&gt;</code> y vas a oír exactamente lo mismo. Si alguien cambia un solo carácter, el ritmo cambia.
         </p>
         <p className="text-noche/60">Los bytes del hash definen qué golpes da cada tambor, el tempo y la melodía de la gaita.</p>
-        {project && <Link href={`/proyecto/${project.id}`} className="font-bold text-coral underline">Ver el proyecto →</Link>}
+        {project && <Link href={`/proyecto/${project.id}`} className="font-bold text-coral underline">Consulta el avance de la causa →</Link>}
       </div>
     </div>
   );

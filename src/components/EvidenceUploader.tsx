@@ -32,7 +32,7 @@ export function EvidenceUploader({ project, idx }: { project: Project; idx: numb
     const push = (x: Msg) => setChat((c) => [...c, x]);
     try {
       if (via === "whatsapp") {
-        push({ from: "org", text: `📷 ${file.name} · Factura hito ${idx + 1} por ${cop(amount)}` });
+        push({ from: "org", text: `📷 ${file.name} · Factura etapa ${idx + 1} por ${cop(amount)}` });
         await new Promise((r) => setTimeout(r, 600));
         push({ from: "bot", text: "Recibido, mi llave. Calculando la huella del archivo…" });
       }
@@ -99,7 +99,7 @@ export function EvidenceUploader({ project, idx }: { project: Project; idx: numb
         <input className="input text-sm" type="file" accept="image/*,application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} />
         <input className="input text-sm" type="number" value={amount} onChange={(e) => setAmount(Number(e.target.value))} title="Monto de la factura" />
         <button className="btn-primary text-sm" disabled={!file || busy} onClick={send}>
-          {busy ? "Enviando…" : "Enviar evidencia"}
+          {busy ? "Enviando…" : "Enviar soporte"}
         </button>
       </div>
       <p className="text-xs text-noche/50">Solo la huella (hash) del archivo va a la cadena. La foto se queda con la fundación.</p>

@@ -31,7 +31,7 @@ export function Drum({
   const w = 200, h = 240, top = 40, bottom = 215, bodyH = bottom - top;
   const f = Math.max(0, Math.min(1, fill));
   const n = milestones.length || 3;
-  const bandColors = [COLORS.coral, COLORS.mango, COLORS.manglar, COLORS.mar];
+  const bandColors = [COLORS.coral, COLORS.mango, COLORS.caribe, COLORS.caribe];
   const id = label?.replace(/\W/g, "") || "d";
 
   return (

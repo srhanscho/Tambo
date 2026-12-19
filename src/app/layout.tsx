@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Baloo_2, Nunito } from "next/font/google";
+import { Poppins, Inter } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Hydrated } from "@/components/Hydrated";
 import { BRAND } from "@/config/brand";
 
-const display = Baloo_2({ variable: "--font-display", subsets: ["latin"], weight: ["600", "800"] });
-const body = Nunito({ variable: "--font-body", subsets: ["latin"] });
+const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["600", "700"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: `${BRAND.name} · ${BRAND.slogan}`,
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${display.variable} ${body.variable} h-full antialiased`}>
+    <html lang="es" className={`${poppins.variable} ${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <Suspense fallback={<div className="h-16 border-b-2 border-noche" />}>
           <Header />
@@ -25,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Hydrated>{children}</Hydrated>
         </main>
         <footer className="border-t-2 border-noche/10 py-6 text-center text-sm text-noche/60">
-          {BRAND.name} · Hecho en Barranquilla para {BRAND.foundation} · Stellar Testnet + Trustless Work
+          {BRAND.name} · {BRAND.slogan} · Barranquilla, Colombia · Hecho para {BRAND.foundation}
         </footer>
       </body>
     </html>

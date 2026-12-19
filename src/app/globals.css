@@ -1,26 +1,27 @@
 @import "tailwindcss";
 
+/* Tambó · Guía de marca v2 */
 @theme inline {
+  --color-noche: #181337;
+  --color-crema: #fff8e7;
   --color-mango: #ffc93c;
   --color-coral: #ff5a5f;
-  --color-manglar: #1b998b;
-  --color-mar: #2e86ab;
-  --color-crema: #fff8ec;
-  --color-noche: #1f1b2e;
-  --font-sans: var(--font-body);
-  --font-display: var(--font-display);
+  --color-caribe: #00c7bc;
+  --color-fucsia: #eb087c;
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-poppins);
 }
 
 body {
   background: var(--color-crema);
   color: var(--color-noche);
+  font-size: 16px;
+  line-height: 24px;
 }
 
-/* patrón geométrico tipo picó */
+/* franja de acento: degradado Coral a Fucsia, solo en piezas sin texto */
 .pico-pattern {
-  background-image:
-    repeating-linear-gradient(45deg, rgba(255, 90, 95, 0.9) 0 10px, transparent 10px 20px),
-    repeating-linear-gradient(-45deg, rgba(255, 201, 60, 0.9) 0 10px, transparent 10px 20px);
+  background: linear-gradient(90deg, var(--color-coral), var(--color-fucsia));
 }
 
 .drum-lit {
@@ -32,17 +33,30 @@ body {
 }
 
 @utility card {
-  @apply rounded-3xl border-2 border-noche bg-white p-5 shadow-[4px_4px_0_0_var(--color-noche)];
+  @apply rounded-3xl border-2 border-noche bg-white p-6 shadow-[4px_4px_0_0_var(--color-noche)];
 }
+/* Botones: 52 px de alto, radio 26 px, Inter 700 16/20 */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-noche px-5 py-2.5 font-bold shadow-[3px_3px_0_0_var(--color-noche)] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50;
+  @apply inline-flex h-[52px] items-center justify-center gap-2 rounded-[26px] border-2 border-noche px-6 text-base leading-5 font-bold transition active:translate-y-[2px] disabled:opacity-50;
 }
-@utility btn-primary { @apply btn bg-coral text-white; }
-@utility btn-mango { @apply btn bg-mango text-noche; }
-@utility btn-ghost { @apply btn bg-white text-noche; }
+@utility btn-primary {
+  @apply btn bg-mango text-noche shadow-[3px_3px_0_0_var(--color-noche)] active:shadow-none;
+}
+@utility btn-mango {
+  @apply btn-primary;
+}
+@utility btn-dark {
+  @apply btn bg-noche text-crema;
+}
+@utility btn-ghost {
+  @apply btn bg-white text-noche;
+}
 @utility input {
-  @apply w-full rounded-2xl border-2 border-noche bg-white px-4 py-2.5 outline-none focus:ring-4 focus:ring-mango/60;
+  @apply w-full rounded-2xl border-2 border-noche bg-white px-4 py-3 outline-none focus:ring-4 focus:ring-mango/60;
 }
 @utility chip {
-  @apply inline-flex items-center gap-1 rounded-full border border-noche/20 px-2.5 py-0.5 text-xs font-semibold;
+  @apply inline-flex items-center gap-1 rounded-full border border-noche/20 px-2.5 py-0.5 text-sm leading-5 font-semibold;
+}
+@utility title {
+  @apply font-display text-[32px] leading-[38px] font-bold;
 }

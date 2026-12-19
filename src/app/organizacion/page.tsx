@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BRAND } from "@/config/brand";
 import { PicoSeal } from "@/components/PicoSeal";
+import { Mascota } from "@/components/Mascota";
 import { MilestoneList } from "@/components/MilestoneList";
 import { EvidenceUploader } from "@/components/EvidenceUploader";
 import { ModeBadge } from "@/components/ModeBadge";
@@ -23,19 +24,22 @@ export default function OrgPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-bold text-noche/50 uppercase">Panel de la organización</p>
-          <select className="input mt-1 font-display text-2xl font-extrabold" value={org.slug} onChange={(e) => setSlug(e.target.value)}>
+          <select className="input mt-1 font-display text-2xl font-bold" value={org.slug} onChange={(e) => setSlug(e.target.value)}>
             {d.orgs.map((o) => (
               <option key={o.slug} value={o.slug}>{o.name}</option>
             ))}
           </select>
         </div>
-        <ModeBadge />
+        <div className="flex items-center gap-3">
+          <ModeBadge />
+          <Mascota pose={org.sello ? "corre" : "lee"} size={128} />
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card space-y-4">
-          <h2 className="font-display text-2xl font-extrabold">1 · Fortalecimiento {BRAND.program}</h2>
-          <p className="text-sm text-noche/70">Completen los tres módulos. Al terminar, {BRAND.foundation} les entrega el Sello y quedan habilitados para pedir fondos.</p>
+          <h2 className="font-display text-2xl font-bold">1 · Fortalecimiento {BRAND.program}</h2>
+          <p className="text-sm text-noche/70">Completa los tres módulos. Al terminar, {BRAND.foundation} te entrega el Sello y tu organización queda habilitada para pedir fondos.</p>
           <ul className="space-y-2">
             {MODULES.map((m) => (
               <li key={m.key} className="flex items-center justify-between gap-3 rounded-2xl bg-crema p-3">
@@ -44,7 +48,7 @@ export default function OrgPage() {
                   <p className="text-xs text-noche/60">{m.desc}</p>
                 </div>
                 {org.modules[m.key] ? (
-                  <span className="chip bg-manglar text-white">Completado ✓</span>
+                  <span className="chip bg-caribe text-noche">Completado ✓</span>
                 ) : (
                   <button className="btn-ghost text-sm" onClick={() => db.upsertOrg({ ...org, modules: { ...org.modules, [m.key]: true } })}>
                     Marcar completado
@@ -57,13 +61,13 @@ export default function OrgPage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="font-display text-2xl font-extrabold">2 · Habilitación</h2>
+          <h2 className="font-display text-2xl font-bold">2 · Habilitación</h2>
           <PicoSeal org={org} />
           {!org.sello && (
             <p className="text-sm text-noche/70">
               {modulesDone(org) === 3
                 ? `¡Listo! Ahora ${BRAND.foundation} emite el sello desde su panel.`
-                : "Sin picó no hay escrow: terminen los módulos para recibir el sello."}{" "}
+                : "Sin picó no hay escrow: termina los módulos para recibir el sello."}{" "}
               <Link className="font-bold underline" href="/fundacion">Ir al panel de la fundación</Link>
             </p>
           )}
@@ -71,18 +75,18 @@ export default function OrgPage() {
       </div>
 
       <section className="space-y-4">
-        <h2 className="font-display text-2xl font-extrabold">3 · Campaña</h2>
-        {org.sello ? <NewCampaign orgSlug={org.slug} orgWallet={org.wallet} /> : <p className="card text-noche/60">🔒 Necesitan el Sello {BRAND.program} para crear una campaña.</p>}
+        <h2 className="font-display text-2xl font-bold">3 · Campaña</h2>
+        {org.sello ? <NewCampaign orgSlug={org.slug} orgWallet={org.wallet} /> : <p className="card text-noche/60">🔒 Necesitas el Sello {BRAND.program} para crear una campaña.</p>}
       </section>
 
       {projects.length > 0 && (
         <section className="space-y-4">
-          <h2 className="font-display text-2xl font-extrabold">4 · Evidencia de sus proyectos</h2>
+          <h2 className="font-display text-2xl font-bold">4 · Documenta el uso de los fondos</h2>
           {projects.map((p) => (
             <div key={p.id} className="card space-y-3">
               <div className="flex items-center justify-between">
-                <p className="font-display text-xl font-extrabold">{p.title}</p>
-                <Link href={`/proyecto/${p.id}`} className="chip bg-mango/40 font-bold">Ver tambor →</Link>
+                <p className="font-display text-xl font-bold">{p.title}</p>
+                <Link href={`/proyecto/${p.id}`} className="chip bg-mango/40 font-bold">Ver la causa →</Link>
               </div>
               <MilestoneList project={p}>{(i) => <EvidenceUploader project={p} idx={i} />}</MilestoneList>
             </div>
@@ -141,24 +145,24 @@ function NewCampaign({ orgSlug, orgWallet }: { orgSlug: string; orgWallet?: stri
           Meta (COP)
           <input className="input mt-1" type="number" value={goal} onChange={(e) => setGoal(Number(e.target.value))} />
         </label>
-        <p className="text-sm font-bold">Hitos de pago</p>
+        <p className="text-sm font-bold">Etapas de entrega</p>
         {ms.map((m, i) => (
           <div key={i} className="grid grid-cols-[1fr_140px] gap-2">
             <input className="input text-sm" value={m.title} onChange={(e) => setMs(ms.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
             <input className="input text-sm" type="number" value={m.amountCop} onChange={(e) => setMs(ms.map((x, j) => (j === i ? { ...x, amountCop: Number(e.target.value) } : x)))} />
           </div>
         ))}
-        <p className={`text-sm ${sum === goal ? "text-manglar" : "text-coral"}`}>
-          Suma de hitos: {cop(sum)} {sum === goal ? "✓ cuadra con la meta" : `(la meta es ${cop(goal)})`}
+        <p className={`text-sm ${sum === goal ? "text-noche" : "text-coral"}`}>
+          Suma de etapas: {cop(sum)} {sum === goal ? "✓ cuadra con la meta" : `(la meta es ${cop(goal)})`}
         </p>
         <button className="btn-primary" disabled={busy || sum !== goal} onClick={create}>
-          {busy ? "Creando escrow…" : "Publicar y crear escrow en Stellar"}
+          {busy ? "Publicando…" : "Publicar la causa"}
         </button>
         {err && <p className="text-sm text-coral">{err}</p>}
       </div>
       <div className="space-y-3 rounded-3xl bg-noche p-4 text-crema">
-        <p className="font-display text-xl font-extrabold">🤖 {BRAND.assistant}</p>
-        <p className="text-sm text-crema/80">Cuéntale qué necesitan y él les arma los hitos.</p>
+        <p className="font-display text-xl font-bold">🤖 {BRAND.assistant}</p>
+        <p className="text-sm text-crema/80">Cuéntale qué necesitas y él te arma las etapas.</p>
         <input className="input text-noche" value={item} onChange={(e) => setItem(e.target.value)} />
         <button
           className="btn-mango w-full text-sm"
