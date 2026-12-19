@@ -71,6 +71,18 @@ impl SelloRenova {
         .publish(&env);
     }
 
+    /// Revoca el sello de una organización. Solo la fundación.
+    /// Publica un evento `("sello", "revocado")` para el explorador.
+    pub fn revocar(env: Env, org_id: Symbol) {
+        Self::require_admin(&env);
+        env.storage().persistent().remove(&DataKey::Sello(org_id.clone()));
+        SelloCambio {
+            accion: symbol_short!("revocado"),
+            org_id: org_id.clone(),
+        }
+        .publish(&env);
+    }
+
     /// Consulta si la organización tiene el sello vigente.
     /// Devuelve `false` cuando nunca se emitió o fue revocado.
     pub fn verificar(env: Env, org_id: Symbol) -> bool {
