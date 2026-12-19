@@ -70,7 +70,7 @@ export default function ProjectPage() {
   // 05 · Pendiente
   if (step === "pendiente" || step === "error")
     return (
-      <div className="flex min-h-[calc(100vh-170px)] flex-col">
+      <div className="paso-aporte flex min-h-[calc(100vh-170px)] flex-col lg:min-h-0 lg:w-full lg:max-w-lg lg:rounded-3xl lg:bg-white lg:p-6 lg:shadow-lg">
         <div className="flex items-center justify-between">
           <Image src="/logo.svg" alt={BRAND.name} width={105} height={28} />
           <CircleButton icon="close" label="Cerrar" onClick={() => setStep("ver")} />
@@ -110,7 +110,7 @@ export default function ProjectPage() {
   // 06 · Confirmado
   if (step === "confirmado")
     return (
-      <div className="flex min-h-[calc(100vh-170px)] flex-col">
+      <div className="paso-aporte flex min-h-[calc(100vh-170px)] flex-col lg:min-h-0 lg:w-full lg:max-w-lg lg:rounded-3xl lg:bg-white lg:p-6 lg:shadow-lg">
         <div className="flex items-center justify-between">
           <Pill icon="check">Aporte confirmado</Pill>
           <CircleButton icon="close" label="Cerrar" onClick={() => setStep("ver")} />
@@ -138,88 +138,99 @@ export default function ProjectPage() {
       </div>
     );
 
+  const aportar = (
+    <button className="btn-primary w-full border-0 shadow-[0_6px_20px_#1813371a]" onClick={() => setStep("aportar")}>
+      Aportar <Icon name="heart" />
+    </button>
+  );
+
   // 03 · Proyecto (+ 04 · hoja Aportar encima)
   return (
-    <div>
-      <div className="art-hero relative -mx-6 -mt-6 mb-4 h-[194px] px-6 pt-4" role="img" aria-label="Tambores, maracas y el puente Pumarejo">
-        <div className="flex justify-between">
-          <CircleButton icon="back" label="Volver" onClick={() => router.back()} />
-          <CircleButton icon="share" label="Compartir" onClick={() => compartir(location.href)} />
+    <div className="vista-amplia lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(21rem,38%)] lg:grid-rows-[auto_1fr] lg:gap-x-8">
+      <div className="contents lg:block">
+        <div className="art-hero relative -mx-6 -mt-6 mb-4 h-[194px] px-6 pt-4 lg:mx-0 lg:mt-0 lg:rounded-3xl" role="img" aria-label="Tambores, maracas y el puente Pumarejo">
+          <div className="flex justify-between">
+            <CircleButton icon="back" label="Volver" onClick={() => router.back()} />
+            <CircleButton icon="share" label="Compartir" onClick={() => compartir(location.href)} />
+          </div>
         </div>
-      </div>
-      <h1 className="h-screen-title">{p.title}</h1>
-      <p className="mt-2.5 font-bold">{org?.name}</p>
-      {org?.sello && (
-        <Link href={`/sello/${org.slug}`} className="mt-1.5 inline-block">
-          <Pill icon="seal">Sello Renova verificado</Pill>
-        </Link>
-      )}
-
-      <div className="mt-3 rounded-3xl bg-noche p-3 text-crema">
-        <div className="flex justify-between text-sm">
-          <span>Fondos en COP</span>
-          <span>{ejemplo}</span>
-        </div>
-        <div className="mt-2 flex justify-between">
-          {[
-            ["Entró", raised],
-            ["Liberado", t.releasedCop],
-            ["Por liberar", Math.max(0, raised - t.releasedCop)],
-          ].map(([label, v], i) => (
-            <div key={label as string}>
-              <p className="text-sm">{label}</p>
-              <b className={i === 1 ? "text-caribe" : "text-white"}>{cop(v as number)}</b>
-            </div>
-          ))}
-        </div>
+        <h1 className="h-screen-title">{p.title}</h1>
+        <p className="mt-2.5 font-bold">{org?.name}</p>
+        {org?.sello && (
+          <Link href={`/sello/${org.slug}`} className="mt-1.5 inline-block">
+            <Pill icon="seal">Sello Renova verificado</Pill>
+          </Link>
+        )}
+        <p className="mt-4 hidden lg:block">{p.description}</p>
       </div>
 
-      {p.contractId && (
-        <div className="mt-4">
-          <EscrowSync key={p.contractId} project={p} />
-        </div>
-      )}
-
-      <h2 className="mt-4 font-display text-xl font-bold">Hitos y evidencias</h2>
-      <ol className="mt-1">
-        {[...p.milestones].map((m, i) => ({ m, i })).reverse().map(({ m, i }, j, arr) => {
-          const ui = STATUS_UI[m.status];
-          const detail = m.status === "pendiente" ? "Falta evidencia" : m.status === "liberado" ? "Ver informe" : "Ver factura";
-          return (
-            <li key={i} className="relative flex h-[58px] items-center gap-2.5">
-              {j < arr.length - 1 && <span className="absolute top-[46px] left-[17px] h-6 border-l-2 border-dotted border-noche/35" />}
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full" style={{ background: ui.color }}>
-                <Icon name={ui.icon} size={18} />
-              </span>
-              <div className="flex-1 leading-tight">
-                <b>{ui.label}</b>
-                <small className="block text-sm">
-                  {m.title} · {detail}
-                </small>
+      <div className="contents lg:sticky lg:top-8 lg:row-span-2 lg:block lg:max-h-[calc(100dvh-4rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:p-1">
+        <div className="mt-3 rounded-3xl bg-noche p-3 text-crema lg:mt-0">
+          <div className="flex justify-between text-sm">
+            <span>Fondos en COP</span>
+            <span>{ejemplo}</span>
+          </div>
+          <div className="mt-2 flex justify-between lg:flex-col lg:gap-2 lg:[&>div]:flex lg:[&>div]:justify-between">
+            {[
+              ["Entró", raised],
+              ["Liberado", t.releasedCop],
+              ["Por liberar", Math.max(0, raised - t.releasedCop)],
+            ].map(([label, v], i) => (
+              <div key={label as string}>
+                <p className="text-sm">{label}</p>
+                <b className={i === 1 ? "text-caribe" : "text-white"}>{cop(v as number)}</b>
               </div>
-              <b className="text-sm">{cop(m.amountCop)}</b>
-              {m.evidence && <Icon name="right" size={16} />}
-            </li>
-          );
-        })}
-      </ol>
-      {allReleased && (
-        <button className="btn-ghost mt-3 w-full" onClick={() => play(CANCION)}>
-          🎶 Escuchar la canción de la causa
-        </button>
-      )}
-      <div className="h-4" />
-      <div className="sticky bottom-[100px] mt-6">
-        <button className="btn-primary w-full border-0 shadow-[0_6px_20px_#1813371a]" onClick={() => setStep("aportar")}>
-          Aportar <Icon name="heart" />
-        </button>
+            ))}
+          </div>
+        </div>
+
+        {p.contractId && (
+          <div className="mt-4">
+            <EscrowSync key={p.contractId} project={p} />
+          </div>
+        )}
+        <div className="mt-6 hidden lg:block">{aportar}</div>
       </div>
+
+      <div className="contents lg:block">
+        <h2 className="mt-4 font-display text-xl font-bold">Hitos y evidencias</h2>
+        <ol className="mt-1">
+          {[...p.milestones].map((m, i) => ({ m, i })).reverse().map(({ m, i }, j, arr) => {
+            const ui = STATUS_UI[m.status];
+            const detail = m.status === "pendiente" ? "Falta evidencia" : m.status === "liberado" ? "Ver informe" : "Ver factura";
+            return (
+              <li key={i} className="relative flex h-[58px] items-center gap-2.5 lg:h-auto lg:min-h-[58px] lg:py-2">
+                {j < arr.length - 1 && <span className="absolute top-[46px] left-[17px] h-6 border-l-2 border-dotted border-noche/35" />}
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full" style={{ background: ui.color }}>
+                  <Icon name={ui.icon} size={18} />
+                </span>
+                <div className="flex-1 leading-tight">
+                  <b>{ui.label}</b>
+                  <small className="block text-sm">
+                    {m.title} · {detail}
+                  </small>
+                </div>
+                <b className="text-sm">{cop(m.amountCop)}</b>
+                {m.evidence && <Icon name="right" size={16} />}
+              </li>
+            );
+          })}
+        </ol>
+        {allReleased && (
+          <button className="btn-ghost mt-3 w-full" onClick={() => play(CANCION)}>
+            🎶 Escuchar la canción de la causa
+          </button>
+        )}
+        <div className="h-4" />
+      </div>
+
+      <div className="sticky bottom-[100px] mt-6 lg:hidden">{aportar}</div>
 
       {step === "aportar" && (
-        <div className="fixed inset-0 z-40 mx-auto max-w-[480px]">
+        <div className="fixed inset-0 z-40 mx-auto max-w-[480px] lg:grid lg:max-w-none lg:place-items-center lg:p-6">
           <button className="absolute inset-0 bg-noche/35" aria-label="Cerrar" onClick={() => setStep("ver")} />
-          <div className="absolute inset-x-0 top-[93px] bottom-0 overflow-y-auto rounded-t-[32px] bg-crema px-6 pt-2 pb-8">
-            <div className="mx-auto h-[5px] w-10 rounded-md bg-noche/20" />
+          <div className="absolute inset-x-0 top-[93px] bottom-0 overflow-y-auto rounded-t-[32px] bg-crema px-6 pt-2 pb-8 lg:relative lg:inset-auto lg:max-h-[calc(100dvh-3rem)] lg:w-full lg:max-w-lg lg:overscroll-contain lg:rounded-[32px] lg:pt-4">
+            <div className="mx-auto h-[5px] w-10 rounded-md bg-noche/20 lg:hidden" />
             <div className="mt-2.5 flex items-center justify-between">
               <h1 className="h-screen-title">Aportar</h1>
               <CircleButton icon="close" label="Cerrar" onClick={() => setStep("ver")} />
@@ -254,7 +265,7 @@ export default function ProjectPage() {
                 <small className="text-sm">Suma {cop(NAPA_COP)} COP si quieres.</small>
               </span>
               <input type="checkbox" className="peer sr-only" checked={napa} onChange={(e) => setNapa(e.target.checked)} />
-              <span className={`flex h-8 w-[52px] shrink-0 rounded-full p-[3px] transition ${napa ? "justify-end bg-caribe" : "bg-noche/15"}`} aria-hidden="true">
+              <span className={`flex h-8 w-[52px] shrink-0 rounded-full p-[3px] transition lg:peer-focus-visible:outline-2 lg:peer-focus-visible:outline-offset-2 ${napa ? "justify-end bg-caribe" : "bg-noche/15"}`} aria-hidden="true">
                 <span className="h-[26px] w-[26px] rounded-full bg-noche" />
               </span>
             </label>
