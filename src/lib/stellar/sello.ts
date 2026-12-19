@@ -4,6 +4,7 @@ import { STELLAR } from "./config";
 import { signXdr } from "./wallet";
 import { sha256Hex, fakeTxHash } from "../hash";
 import type { Org, Sello } from "../types";
+import { contratoActivo, emitirEnContrato, orgSymbol, revocarEnContrato, verificarEnContrato } from "./selloContract";
 
 const horizon = () => new Horizon.Server(STELLAR.horizon);
 
@@ -26,6 +27,11 @@ export async function emitirSello(org: Org, issuer: string | null): Promise<Sell
   if (!issuer) {
     return { txHash: await fakeTxHash(dataKey), issuedAt, dataKey, dataValue, issuer: "", simulated: true };
   }
+  // Con el contrato desplegado, el sello vive en Soroban: la fundación firma emitir(org_id).
+  if (contratoActivo()) {
+    const txHash = await emitirEnContrato(org.slug, issuer);
+    return { txHash, issuedAt, dataKey: orgSymbol(org.slug), dataValue, issuer, simulated: false, contractId: STELLAR.selloContract };
+  }
   const account = await horizon().loadAccount(issuer);
   const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: STELLAR.passphrase })
     .addOperation(Operation.manageData({ name: dataKey, value: Buffer.from(dataValue, "hex") }))
@@ -39,6 +45,7 @@ export async function emitirSello(org: Org, issuer: string | null): Promise<Sell
 /** Revoca el sello borrando la entrada manageData de la cuenta de la fundación. */
 export async function revocarSello(s: Sello): Promise<string> {
   if (s.simulated || !s.issuer) return fakeTxHash(`revoke${s.dataKey}`);
+  if (s.contractId) return revocarEnContrato(s.dataKey, s.issuer);
   const account = await horizon().loadAccount(s.issuer);
   const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: STELLAR.passphrase })
     .addOperation(Operation.manageData({ name: s.dataKey, value: null }))
@@ -64,4 +71,30 @@ export async function verificarSello(s: Sello): Promise<SelloCheck> {
   } catch (e) {
     return { ok: false, reason: (e as Error).message };
   }
+}
+
+/**
+ * Verificación pública de una organización. Si hay contrato, pregunta a verificar(org_id) en Soroban,
+ * que es la fuente de verdad aunque esta app no tenga el sello guardado. Si la red no responde,
+ * cae a la entrada manageData o al modo demo.
+ */
+export async function verificarOrg(org: Org): Promise<SelloCheck & { via: "contrato" | "manageData" | "demo" }> {
+  if (contratoActivo()) {
+    try {
+      const vigente = await verificarEnContrato(org.slug);
+      if (vigente) return { ok: true, via: "contrato" };
+      return {
+        ok: false,
+        via: "contrato",
+        reason: org.sello?.simulated
+          ? "El contrato no lo tiene vigente: el sello de este demo es simulado."
+          : "El contrato dice que esta organización no tiene sello vigente (nunca se emitió o fue revocado).",
+      };
+    } catch (e) {
+      if (!org.sello) return { ok: false, via: "contrato", reason: (e as Error).message };
+    }
+  }
+  if (!org.sello) return { ok: false, via: "demo", reason: "Todavía no tiene sello." };
+  const r = await verificarSello(org.sello);
+  return { ...r, via: org.sello.simulated ? "demo" : "manageData" };
 }

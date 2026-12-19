@@ -13,6 +13,7 @@ export type Sello = {
   dataValue: string; // hash (hex) que se guarda en la cadena, nunca datos personales
   issuer: string; // cuenta de la fundación que firmó
   simulated: boolean;
+  contractId?: string; // si se emitió en el contrato Soroban del Sello Renova
 };
 
 export type Org = {
