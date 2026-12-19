@@ -1,231 +1,291 @@
 "use client";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import Image from "next/image";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { BRAND } from "@/config/brand";
-import { Drum } from "@/components/Drum";
-import { Mascota } from "@/components/Mascota";
-import { PicoSeal } from "@/components/PicoSeal";
-import { MilestoneList } from "@/components/MilestoneList";
-import { ModeBadge } from "@/components/ModeBadge";
+import { CircleButton, Icon, Pill } from "@/components/Icon";
+import { STATUS_UI } from "@/components/DrumHitos";
 import { EscrowSync } from "@/components/EscrowSync";
-import { TxLink } from "@/components/TxLink";
+import { Mascota } from "@/components/Mascota";
+import { RitmoBars } from "@/components/RitmoBars";
 import { db, projectTotals, useDB } from "@/lib/store";
-import { cop, usd, usdToCop, explorerContract, shortHash } from "@/lib/format";
+import { cop, copToUsd, usd, usdToCop } from "@/lib/format";
 import { fundEscrow } from "@/lib/escrow";
 import { donationHit, play, CANCION } from "@/lib/audio/drums";
 
-const PRESETS = [10, 25, 50, 100];
-type Step = "elegir" | "revisar" | "pendiente" | "confirmado" | "error";
+type Step = "ver" | "aportar" | "pendiente" | "confirmado" | "error";
+const PRESETS_COP = [10_000, 25_000, 50_000];
+const PRESETS_USD = [5, 10, 25];
+const NAPA_COP = 1_000;
 
+/** 03 · Proyecto, 04 · Aportar, 05 · Pendiente y 06 · Confirmado */
 export default function ProjectPage() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const d = useDB();
   const p = d.projects.find((x) => x.id === id);
-  const [amount, setAmount] = useState(25);
+  const [step, setStep] = useState<Step>("ver");
+  const [currency, setCurrency] = useState<"COP" | "USD">("COP");
+  const [amountCop, setAmountCop] = useState(25_000);
   const [napa, setNapa] = useState(true);
-  const [step, setStep] = useState<Step>("elegir");
   const [err, setErr] = useState("");
-  const [pulse, setPulse] = useState(0);
   const [lastHash, setLastHash] = useState("");
+  const [copied, setCopied] = useState(false);
 
-  if (!p) return <p>No encontramos esta causa. <Link className="underline" href="/">Volver a las causas</Link></p>;
+  if (!p) return <p>No encontramos esta causa. <Link className="underline" href="/causas">Ver causas</Link></p>;
   const org = d.orgs.find((o) => o.slug === p.orgSlug);
   const t = projectTotals(d, p.id);
-  const raisedCop = usdToCop(t.raisedUsd);
-  const fill = raisedCop / p.goalCop;
-  const released = p.milestones.filter((m) => m.status === "liberado").length;
-  const allReleased = released === p.milestones.length;
-  const napaUsd = napa ? Math.max(1, Math.round(amount * 0.05)) : 0;
+  const raised = usdToCop(t.raisedUsd);
+  const allReleased = p.milestones.every((m) => m.status === "liberado");
+  const napaCop = napa ? NAPA_COP : 0;
+  const ejemplo = p.simulated ? "Ejemplo" : "";
 
   async function confirmar() {
     setStep("pendiente");
     setErr("");
     try {
-      const r = await fundEscrow(p!, amount);
-      db.addDonation({
-        id: crypto.randomUUID(),
-        projectId: p!.id,
-        amountUsd: amount,
-        napaUsd,
-        txHash: r.txHash,
-        at: new Date().toISOString(),
-        simulated: r.simulated,
-      });
-      setPulse((x) => x + 1);
-      donationHit(amount);
+      const amountUsd = copToUsd(amountCop);
+      const r = await fundEscrow(p!, amountUsd);
+      db.addDonation({ id: crypto.randomUUID(), projectId: p!.id, amountUsd, napaUsd: copToUsd(napaCop), txHash: r.txHash, at: new Date().toISOString(), simulated: r.simulated });
       setLastHash(r.txHash);
-      setStep("confirmado");
+      donationHit(amountUsd);
+      setTimeout(() => setStep("confirmado"), 1400);
     } catch (e) {
       setErr((e as Error).message);
       setStep("error");
     }
   }
 
-  // Una sola mascota por pantalla, según el momento.
-  const pose = step === "confirmado" ? "abraza" : allReleased ? "celebra" : released > 0 ? "riega" : null;
+  async function compartir(url: string) {
+    try {
+      if (navigator.share) await navigator.share({ title: BRAND.name, text: `Aporté a “${p!.title}”. ${BRAND.slogan}.`, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+      }
+    } catch {}
+  }
 
-  return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center gap-2">
-          {org && <PicoSeal org={org} small />}
-          <ModeBadge />
+  // 05 · Pendiente
+  if (step === "pendiente" || step === "error")
+    return (
+      <div className="flex min-h-[calc(100vh-170px)] flex-col">
+        <div className="flex items-center justify-between">
+          <Image src="/logo.svg" alt={BRAND.name} width={105} height={28} />
+          <CircleButton icon="close" label="Cerrar" onClick={() => setStep("ver")} />
         </div>
-        <div className="flex items-start gap-4">
-          <div className="flex-1 space-y-2">
-            <h1 className="title md:text-5xl md:leading-[1.1]">{p.title}</h1>
-            <p className="text-sm text-noche/70">
-              {org?.name} · {org?.municipio}, Atlántico
-            </p>
-          </div>
-          {pose && pose !== "abraza" && <Mascota pose={pose} size={128} className="hidden sm:block" />}
+        <div className="relative my-12 grid h-[272px] place-items-center">
+          {[112, 154, 204, 254].map((s, i) => (
+            <i key={s} className="absolute rounded-full border-2 border-caribe" style={{ width: s, height: s, opacity: 1 - i * 0.25, animation: `pulse-ring 2s ease-in-out ${-i * 0.4}s infinite alternate` }} />
+          ))}
+          <span className="grid h-[88px] w-[88px] place-items-center rounded-full bg-noche text-mango">
+            <Icon name="beat" size={46} />
+          </span>
         </div>
-        <p>{p.description}</p>
-
-        <div className="card grid items-center gap-6 sm:grid-cols-[auto_1fr]">
-          <Drum fill={fill} milestones={p.milestones} pulse={pulse} size={200} label={p.id} />
-          <div className="space-y-3">
-            <Row label="Meta" value={cop(p.goalCop)} />
-            <Row label="Aportes registrados" value={cop(raisedCop)} strong />
-            <Row label="Fondos entregados" value={cop(t.releasedCop)} />
-            <Row label="Protegidos, por entregar" value={cop(Math.max(0, raisedCop - t.releasedCop))} />
-            <Row label="Uso documentado" value={`${p.milestones.filter((m) => m.evidence).length} de ${p.milestones.length} etapas`} />
-            {allReleased && (
-              <button className="btn-primary w-full" onClick={() => play(CANCION)}>
-                🎶 Escuchar la canción de la causa
-              </button>
-            )}
-            <details className="text-sm">
-              <summary className="cursor-pointer text-noche/60">Detalle técnico</summary>
-              <div className="mt-2 flex flex-wrap gap-1">
-                {p.contractId ? (
-                  <a className="chip bg-caribe/15 font-mono hover:underline" href={explorerContract(p.contractId)} target="_blank" rel="noreferrer">
-                    escrow {shortHash(p.contractId)} ↗
-                  </a>
-                ) : (
-                  <span className="chip bg-noche/5">escrow simulado</span>
-                )}
-                <TxLink hash={p.deployTx} simulated={p.simulated} label="creación" />
+        <div className="space-y-4 text-center">
+          {step === "error" ? (
+            <>
+              <h1 className="h-screen-title">No pudimos consultar el estado del pago</h1>
+              <p className="text-sm">{err}</p>
+            </>
+          ) : (
+            <>
+              <div className="flex justify-center">
+                <Pill icon="clock">Pendiente</Pill>
               </div>
-            </details>
-          </div>
+              <h1 className="h-screen-title">Estamos verificando tu aporte</h1>
+              <p>Puedes salir de esta pantalla y revisar el estado en Mi ritmo.</p>
+            </>
+          )}
         </div>
+        <div className="mt-auto pt-8">
+          <button className="btn-primary w-full border-0 shadow-none" onClick={step === "error" ? confirmar : () => router.push("/mi-ritmo")}>
+            {step === "error" ? "Volver a consultar" : "Consultar estado"} <Icon name="refresh" />
+          </button>
+        </div>
+      </div>
+    );
 
-        <EscrowSync key={p.contractId} project={p} />
+  // 06 · Confirmado
+  if (step === "confirmado")
+    return (
+      <div className="flex min-h-[calc(100vh-170px)] flex-col">
+        <div className="flex items-center justify-between">
+          <Pill icon="check">Aporte confirmado</Pill>
+          <CircleButton icon="close" label="Cerrar" onClick={() => setStep("ver")} />
+        </div>
+        <div className="mt-7 text-center">
+          <Mascota pose="celebra" size={160} className="mx-auto" />
+          <h1 className="h-screen-title mt-4">Gracias por aportar a {p.title.charAt(0).toLowerCase() + p.title.slice(1)}</h1>
+        </div>
+        <div className="mt-7 rounded-3xl bg-noche p-4 text-crema">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-xl font-bold">Tu ritmo único</h2>
+            <Icon name="music" />
+          </div>
+          <RitmoBars hash={lastHash} />
+          <p className="text-sm">Cada golpe nace del código de tu aporte.</p>
+        </div>
+        <div className="mt-auto space-y-3 pt-8">
+          <Link href={`/ritmo/${lastHash}`} className="btn-primary w-full border-0 shadow-none">
+            Ver recibo <Icon name="file" />
+          </Link>
+          <button className="btn-dark w-full border-0" onClick={() => compartir(`${location.origin}/ritmo/${lastHash}`)}>
+            {copied ? "¡Link copiado!" : "Compartir"} <Icon name="share" />
+          </button>
+        </div>
+      </div>
+    );
 
-        <section className="space-y-3">
-          <h2 className="font-display text-2xl font-bold">Etapas y uso documentado</h2>
-          <MilestoneList project={p} />
-        </section>
+  // 03 · Proyecto (+ 04 · hoja Aportar encima)
+  return (
+    <div>
+      <div className="art-hero relative -mx-6 -mt-6 mb-4 h-[194px] px-6 pt-4" role="img" aria-label="Tambores, maracas y el puente Pumarejo">
+        <div className="flex justify-between">
+          <CircleButton icon="back" label="Volver" onClick={() => router.back()} />
+          <CircleButton icon="share" label="Compartir" onClick={() => compartir(location.href)} />
+        </div>
+      </div>
+      <h1 className="h-screen-title">{p.title}</h1>
+      <p className="mt-2.5 font-bold">{org?.name}</p>
+      {org?.sello && (
+        <Link href={`/sello/${org.slug}`} className="mt-1.5 inline-block">
+          <Pill icon="seal">Sello Renova verificado</Pill>
+        </Link>
+      )}
 
-        <section className="space-y-3">
-          <h2 className="font-display text-2xl font-bold">Aportes recibidos</h2>
-          <p className="text-sm text-noche/60">Solo mostramos el monto y su ritmo. Nunca nombres ni correos.</p>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {[...t.dons].reverse().map((x) => (
-              <li key={x.id} className="flex items-center justify-between rounded-2xl border-2 border-noche/10 bg-white px-4 py-2">
-                <div>
-                  <p className="font-bold">
-                    {usd(x.amountUsd)}
-                    {x.napaUsd ? <span className="text-sm font-normal"> + ñapa {usd(x.napaUsd)}</span> : null}
-                  </p>
-                  <p className="text-sm text-noche/50">{new Date(x.at).toLocaleString("es-CO")}</p>
-                </div>
-                <Link href={`/ritmo/${x.txHash}`} className="chip bg-mango/40 font-bold">🥁 Ver recibo</Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <div className="mt-3 rounded-3xl bg-noche p-3 text-crema">
+        <div className="flex justify-between text-sm">
+          <span>Fondos en COP</span>
+          <span>{ejemplo}</span>
+        </div>
+        <div className="mt-2 flex justify-between">
+          {[
+            ["Entró", raised],
+            ["Liberado", t.releasedCop],
+            ["Por liberar", Math.max(0, raised - t.releasedCop)],
+          ].map(([label, v], i) => (
+            <div key={label as string}>
+              <p className="text-sm">{label}</p>
+              <b className={i === 1 ? "text-caribe" : "text-white"}>{cop(v as number)}</b>
+            </div>
+          ))}
+        </div>
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-        {step === "confirmado" ? (
-          <div className="card space-y-3 text-center">
-            <Mascota pose="abraza" size={144} className="mx-auto" />
-            <p className="font-display text-2xl font-bold">¡Gracias!</p>
-            <p>
-              Gracias por aportar a <b>{p.title}</b>. Tu aporte de {usd(amount)} quedó registrado y se entregará por etapas.
-            </p>
-            <Link href={`/ritmo/${lastHash}`} className="btn-primary w-full">Ver recibo</Link>
-            <div className="flex justify-center gap-2 text-sm">
-              <Link href={`/certificado/${lastHash}`} className="underline">Certificado</Link>
-              <span>·</span>
-              <button className="underline" onClick={() => setStep("elegir")}>Hacer otro aporte</button>
+      {p.contractId && (
+        <div className="mt-4">
+          <EscrowSync key={p.contractId} project={p} />
+        </div>
+      )}
+
+      <h2 className="mt-4 font-display text-xl font-bold">Hitos y evidencias</h2>
+      <ol className="mt-1">
+        {[...p.milestones].map((m, i) => ({ m, i })).reverse().map(({ m, i }, j, arr) => {
+          const ui = STATUS_UI[m.status];
+          const detail = m.status === "pendiente" ? "Falta evidencia" : m.status === "liberado" ? "Ver informe" : "Ver factura";
+          return (
+            <li key={i} className="relative flex h-[58px] items-center gap-2.5">
+              {j < arr.length - 1 && <span className="absolute top-[46px] left-[17px] h-6 border-l-2 border-dotted border-noche/35" />}
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full" style={{ background: ui.color }}>
+                <Icon name={ui.icon} size={18} />
+              </span>
+              <div className="flex-1 leading-tight">
+                <b>{ui.label}</b>
+                <small className="block text-sm">
+                  {m.title} · {detail}
+                </small>
+              </div>
+              <b className="text-sm">{cop(m.amountCop)}</b>
+              {m.evidence && <Icon name="right" size={16} />}
+            </li>
+          );
+        })}
+      </ol>
+      {allReleased && (
+        <button className="btn-ghost mt-3 w-full" onClick={() => play(CANCION)}>
+          🎶 Escuchar la canción de la causa
+        </button>
+      )}
+      <div className="sticky bottom-[100px] mt-6">
+        <button className="btn-primary w-full border-0 shadow-[0_6px_20px_#1813371a]" onClick={() => setStep("aportar")}>
+          Aportar <Icon name="heart" />
+        </button>
+      </div>
+
+      {step === "aportar" && (
+        <div className="fixed inset-0 z-40 mx-auto max-w-[480px]">
+          <button className="absolute inset-0 bg-noche/35" aria-label="Cerrar" onClick={() => setStep("ver")} />
+          <div className="absolute inset-x-0 top-[93px] bottom-0 overflow-y-auto rounded-t-[32px] bg-crema px-6 pt-2 pb-8">
+            <div className="mx-auto h-[5px] w-10 rounded-md bg-noche/20" />
+            <div className="mt-2.5 flex items-center justify-between">
+              <h1 className="h-screen-title">Aportar</h1>
+              <CircleButton icon="close" label="Cerrar" onClick={() => setStep("ver")} />
             </div>
-          </div>
-        ) : step === "pendiente" ? (
-          <div className="card space-y-3 text-center">
-            <p className="font-display text-xl font-bold">Estamos verificando tu aporte</p>
-            <p className="text-sm text-noche/70">Confirma la firma en tu wallet si te la pide.</p>
-            <button className="btn-ghost w-full" disabled>Consultar estado</button>
-          </div>
-        ) : step === "error" ? (
-          <div className="card space-y-3 text-center">
-            <p className="font-display text-xl font-bold">No pudimos consultar el estado del pago</p>
-            <p className="text-sm text-noche/70">{err}</p>
-            <button className="btn-primary w-full" onClick={confirmar}>Volver a consultar</button>
-            <button className="text-sm underline" onClick={() => setStep("elegir")}>Cambiar el aporte</button>
-          </div>
-        ) : step === "revisar" ? (
-          <div className="card space-y-4">
-            <h2 className="font-display text-2xl font-bold">Revisa tu aporte</h2>
-            <dl className="space-y-2 text-sm">
-              <Row label="Destinatario" value={org?.name || ""} />
-              <Row label="Causa" value={p.title} />
-              <Row label="Aporte" value={`${usd(amount)} USDC`} strong />
-              <Row label="Equivale a" value={`≈ ${cop(usdToCop(amount))}`} />
-              {napaUsd > 0 && <Row label={`Ñapa para ${BRAND.program}`} value={`${usd(napaUsd)} USDC`} />}
-              <Row label="Comisión de Tambó" value="$0" />
-              <Row label="Costo de red Stellar" value="menos de $0,01" />
-              <Row label="Total" value={`${usd(amount + napaUsd)} USDC`} strong />
-            </dl>
-            <p className="text-sm text-noche/70">
-              Tu aporte queda protegido y {BRAND.foundation} lo entrega por etapas, cuando la organización documenta en qué lo usó.
-            </p>
-            <button className="btn-primary w-full" onClick={confirmar}>Confirmar aporte</button>
-            <button className="btn-ghost w-full" onClick={() => setStep("elegir")}>Cambiar</button>
-          </div>
-        ) : (
-          <div className="card space-y-4">
-            <div className="flex items-center gap-3">
-              <Mascota pose="ahorra" size={72} />
-              <div>
-                <h2 className="font-display text-xl font-bold">Elige tu aporte</h2>
-                <p className="text-sm text-noche/60">{p.title}</p>
+            <div className="mt-3 flex items-center justify-between">
+              <b>Tu aporte</b>
+              <div className="flex rounded-3xl bg-noche/5 p-[3px]">
+                {(["COP", "USD"] as const).map((c) => (
+                  <button key={c} onClick={() => setCurrency(c)} className={`grid h-11 min-w-[55px] place-items-center rounded-[22px] text-sm font-bold ${currency === c ? "bg-white shadow-sm" : ""}`}>
+                    {c}
+                  </button>
+                ))}
               </div>
             </div>
-            <div className="grid grid-cols-4 gap-2">
-              {PRESETS.map((v) => (
-                <button key={v} onClick={() => setAmount(v)} className={`h-[52px] rounded-2xl border-2 border-noche font-bold ${amount === v ? "bg-mango" : "bg-white"}`}>
-                  ${v}
+            <div className="mt-2 text-center">
+              <p className="font-display text-[44px] leading-[58px] font-bold">{currency === "COP" ? cop(amountCop) : usd(copToUsd(amountCop))}</p>
+              <p className="text-sm">
+                ≈ {currency === "COP" ? `${copToUsd(amountCop).toLocaleString("es-CO")} USD` : `${cop(amountCop)} COP`} · Tasa de ejemplo
+              </p>
+            </div>
+            <div className="mt-4 flex gap-2">
+              {(currency === "COP" ? PRESETS_COP : PRESETS_USD.map(usdToCop)).map((v, i) => (
+                <button key={v} onClick={() => setAmountCop(v)} className={`h-11 flex-1 rounded-[22px] border text-sm font-bold ${amountCop === v ? "border-noche bg-noche text-white" : "border-noche/15 bg-white"}`}>
+                  {currency === "COP" ? cop(v) : usd(PRESETS_USD[i])}
                 </button>
               ))}
             </div>
-            <label className="block text-sm font-semibold">
-              Monto en USDC (dólares digitales)
-              <input className="input mt-1" type="number" min={1} value={amount} onChange={(e) => setAmount(Math.max(1, Number(e.target.value)))} />
-            </label>
-            <p className="text-sm text-noche/70">≈ {cop(usdToCop(amount))} con una tasa de referencia de {cop(BRAND.copPerUsd)} por dólar.</p>
-            <label className="flex items-start gap-2 rounded-2xl bg-caribe/15 p-3 text-sm">
-              <input type="checkbox" checked={napa} onChange={(e) => setNapa(e.target.checked)} className="mt-1" />
+            <label className="mt-5 flex items-center justify-between gap-3">
               <span>
-                <b>Échale la ñapa:</b> suma {usd(Math.max(1, Math.round(amount * 0.05)))} al fondo común de {BRAND.program} para las organizaciones que vienen.
+                <b>Ñapa para el fondo común</b>
+                <br />
+                <small className="text-sm">Suma {cop(NAPA_COP)} COP si quieres.</small>
+              </span>
+              <input type="checkbox" className="peer sr-only" checked={napa} onChange={(e) => setNapa(e.target.checked)} />
+              <span className={`flex h-8 w-[52px] shrink-0 rounded-full p-[3px] transition ${napa ? "justify-end bg-caribe" : "bg-noche/15"}`} aria-hidden="true">
+                <span className="h-[26px] w-[26px] rounded-full bg-noche" />
               </span>
             </label>
-            <button className="btn-primary w-full" onClick={() => setStep("revisar")}>Revisar aporte</button>
+            <div className="soft-card mt-4 space-y-2 p-4 text-sm">
+              <Line a={<b>Resumen</b>} b={`${ejemplo ? "Ejemplo · " : ""}COP`} />
+              <Line a="Destinatario" b={org?.name || ""} />
+              <Line a="Aporte al proyecto" b={cop(amountCop)} />
+              <Line a="Ñapa" b={cop(napaCop)} />
+              <Line a="Comisiones" b="$0" />
+              <hr className="border-noche/15" />
+              <div className="text-base">
+                <Line a={<b>Total</b>} b={`${cop(amountCop + napaCop)} COP`} />
+              </div>
+            </div>
+            <p className="mt-4 flex items-center gap-2 text-sm">
+              <Icon name="seal" size={25} /> Tu aporte queda en custodia y se libera al aprobar cada hito.
+            </p>
+            <button className="btn-primary mt-6 w-full border-0 shadow-none" onClick={confirmar}>
+              Confirmar aporte <Icon name="lock" />
+            </button>
           </div>
-        )}
-      </aside>
+        </div>
+      )}
     </div>
   );
 }
 
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function Line({ a, b }: { a: React.ReactNode; b: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-noche/15 pb-1">
-      <span className="text-sm text-noche/60">{label}</span>
-      <span className={`text-right ${strong ? "text-lg font-bold" : "font-semibold"}`}>{value}</span>
+    <div className="flex justify-between gap-3">
+      <span>{a}</span>
+      <b className="text-right">{b}</b>
     </div>
   );
 }

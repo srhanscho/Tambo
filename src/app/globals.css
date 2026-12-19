@@ -77,3 +77,6 @@ body {
 @keyframes float {
   50% { transform: translateY(-5px) rotate(-2deg); }
 }
+@keyframes pulse-ring {
+  to { transform: scale(1.13); opacity: 0.13; }
+}
