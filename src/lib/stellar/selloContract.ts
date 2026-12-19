@@ -35,7 +35,12 @@ async function invocar(fn: "emitir" | "revocar", slug: string, admin: string): P
     .addOperation(call(fn, slug))
     .setTimeout(180)
     .build();
-  const prepared = await s.prepareTransaction(tx);
+  // Si la wallet no es la administradora, la simulación falla por falta de autorización.
+  const prepared = await s.prepareTransaction(tx).catch((e: Error) => {
+    throw new Error(/auth|Unauthorized|require_auth/i.test(e.message)
+      ? "Esta wallet no es la administradora del contrato del Sello. Conecta la cuenta de la fundación."
+      : `No pudimos preparar el sello: ${e.message}`);
+  });
   const { signed } = await signXdr(prepared.toXDR());
   const sent = await s.sendTransaction(TransactionBuilder.fromXDR(signed, STELLAR.passphrase));
   if (sent.status === "ERROR") throw new Error("La red rechazó la transacción del sello.");

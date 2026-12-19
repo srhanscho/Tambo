@@ -5,8 +5,10 @@ import { BRAND } from "@/config/brand";
 import { Icon } from "@/components/Icon";
 import { Mascota } from "@/components/Mascota";
 import { useDB } from "@/lib/store";
-import { verificarSello, type SelloCheck } from "@/lib/stellar/sello";
-import { explorerAccount, shortHash } from "@/lib/format";
+import { verificarOrg, type SelloCheck } from "@/lib/stellar/sello";
+import { contratoActivo, orgSymbol } from "@/lib/stellar/selloContract";
+import { STELLAR } from "@/lib/stellar/config";
+import { explorerAccount, explorerContract, shortHash } from "@/lib/format";
 import type { Org } from "@/lib/types";
 
 // Verificador público: cualquiera escribe el nombre de una organización y Tambó
@@ -15,7 +17,7 @@ export default function VerificarPage() {
   const d = useDB();
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<Org | null>(null);
-  const [check, setCheck] = useState<SelloCheck | null>(null);
+  const [check, setCheck] = useState<(SelloCheck & { via: string }) | null>(null);
   const [loading, setLoading] = useState(false);
 
   const term = q.trim().toLowerCase();
@@ -24,9 +26,8 @@ export default function VerificarPage() {
   async function verify(org: Org) {
     setPicked(org);
     setCheck(null);
-    if (!org.sello) return;
     setLoading(true);
-    setCheck(await verificarSello(org.sello));
+    setCheck(await verificarOrg(org));
     setLoading(false);
   }
 
@@ -64,14 +65,20 @@ export default function VerificarPage() {
       {picked && (
         <section className="card space-y-3 text-sm" aria-live="polite">
           <p className="font-display text-lg font-bold">{picked.name}</p>
-          {!picked.sello ? (
-            <p className="rounded-2xl bg-mango/30 p-3">Todavía no termina la formación {BRAND.program}, así que no tiene sello.</p>
-          ) : loading ? (
-            <p>Consultando la cuenta de {BRAND.foundation} en testnet…</p>
+          {loading ? (
+            <p>Consultando {contratoActivo() ? "el contrato del Sello" : `la cuenta de ${BRAND.foundation}`} en testnet…</p>
           ) : check?.ok ? (
-            <p className="rounded-2xl bg-caribe p-3 font-bold text-noche">Verificado: la entrada existe y el hash coincide.</p>
+            <p className="rounded-2xl bg-caribe p-3 font-bold text-noche">
+              {check.via === "contrato" ? "Verificado: el contrato del Sello Renova lo tiene vigente." : "Verificado: la entrada existe y el hash coincide."}
+            </p>
           ) : (
             <p className="rounded-2xl bg-mango/30 p-3">{check?.reason}</p>
+          )}
+          {contratoActivo() && (
+            <p className="text-xs text-noche/60">
+              Consulta: <span className="font-mono">verificar({orgSymbol(picked.slug)})</span> en el{" "}
+              <a className="underline" href={explorerContract(STELLAR.selloContract)} target="_blank" rel="noreferrer">contrato {shortHash(STELLAR.selloContract, 4)}</a>
+            </p>
           )}
           {picked.sello && (
             <dl className="grid grid-cols-[90px_1fr] gap-1 font-mono text-xs break-all">

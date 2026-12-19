@@ -6,7 +6,7 @@ import { BRAND } from "@/config/brand";
 import { PicoSeal } from "@/components/PicoSeal";
 import { TxLink } from "@/components/TxLink";
 import { useDB } from "@/lib/store";
-import { verificarSello, type SelloCheck } from "@/lib/stellar/sello";
+import { verificarOrg, type SelloCheck } from "@/lib/stellar/sello";
 import { explorerAccount } from "@/lib/format";
 
 export default function SelloPage() {
@@ -15,7 +15,8 @@ export default function SelloPage() {
   const org = d.orgs.find((o) => o.slug === slug);
   const [check, setCheck] = useState<SelloCheck | null>(null);
   useEffect(() => {
-    if (org?.sello) verificarSello(org.sello).then(setCheck);
+    if (org?.sello) verificarOrg(org).then(setCheck);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [org?.sello]);
   if (!org) return <p>Organización no encontrada.</p>;
   return (
@@ -30,7 +31,7 @@ export default function SelloPage() {
           {check === null ? (
             <p>Consultando la cadena…</p>
           ) : check.ok ? (
-            <p className="rounded-2xl bg-caribe p-3 font-bold text-noche">✅ Verificado: la cuenta de {BRAND.foundation} tiene esta entrada y el hash coincide.</p>
+            <p className="rounded-2xl bg-caribe p-3 font-bold text-noche">✅ Verificado en Stellar: {BRAND.foundation} lo tiene vigente.</p>
           ) : (
             <p className="rounded-2xl bg-mango/40 p-3">⚠️ {check.reason}</p>
           )}
