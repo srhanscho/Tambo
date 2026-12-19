@@ -24,7 +24,8 @@ export function ritmoFromHash(hash: string): Pattern {
   const bpm = 88 + (bytes[8] % 40);
   const melody: (number | null)[] = [];
   for (let i = 0; i < 16; i++) {
-    const b = bytes[9 + i];
+    // Los últimos 7 bytes se mezclan con los primeros pasos para usar el hash completo.
+    const b = bytes[9 + i] ^ (bytes[25 + i] ?? 0);
     melody.push(b % 3 === 0 ? null : b % 8);
   }
   return { bpm, steps: 16, bars: 2, hits, melody };
