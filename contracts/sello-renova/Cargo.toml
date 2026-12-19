@@ -1,0 +1,19 @@
+[package]
+name = "sello-renova"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Sello Renova: habilitación on-chain de organizaciones para recibir donaciones protegidas en Tambó"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = "30.1.0"
+
+[dev-dependencies]
+soroban-sdk = { version = "30.1.0", features = ["testutils"] }
+
+[profile.release]
+overflow-checks = true
