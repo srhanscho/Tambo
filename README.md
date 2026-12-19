@@ -48,9 +48,29 @@ npm run dev
 - **Modo demo** (sin wallet o sin `TRUSTLESS_WORK_API_KEY`): todo el recorrido funciona con transacciones simuladas, marcadas como “demo”.
 - **Modo testnet**: instala [Varial](https://varialwallet.com) (antes Freighter) en Testnet, consigue XLM con Friendbot y USDC de prueba, pon la API key de Trustless Work en `.env.local` y conecta la wallet.
 
+### Datos de prueba (seed)
+
+```bash
+node scripts/seed/index.mjs   # 3 cuentas testnet fondeadas con Friendbot + trustline USDC
+```
+
+Las llaves secretas quedan en `.env.seed` (gitignored); el script imprime solo las públicas.
+
+### Documentación
+
+- [`docs/arquitectura.md`](docs/arquitectura.md) — flujo Sello → campaña → escrow → evidencia → liberación (diagrama).
+- [`docs/como-correr.md`](docs/como-correr.md) — instalar, compilar y desplegar el contrato.
+- [`docs/reglas-privacidad.md`](docs/reglas-privacidad.md) — qué sí y qué no va a la cadena.
+- [`docs/guion-video.md`](docs/guion-video.md) — guion del demo de 2 minutos.
+
 ## Estructura (para repartir el trabajo)
 
 ```
+contracts/sello-renova/      contrato Soroban del Sello Renova (Rust) + pruebas con cargo test
+scripts/seed/                cuentas de testnet para el demo (sin datos reales)
+scripts/deploy-sello.sh      compila y despliega el contrato en testnet
+docs/                        arquitectura, cómo correr, privacidad y guion del video
+src/lib/sello.ts             consulta del sello en la cadena (RPC de testnet)
 src/config/brand.ts         nombre, lema y colores (cambiar el nombre = tocar solo este archivo)
 src/lib/audio/              sintetizador de tambores (Web Audio) y ritmo desde el hash
 src/lib/stellar/            wallet (Varial/Freighter), Sello Renova (manageData + verificación)
