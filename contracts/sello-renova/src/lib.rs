@@ -6,7 +6,20 @@
 //! sellos. Las organizaciones se identifican con un `org_id` de tipo
 //! `Symbol` (nunca datos personales: la cadena solo ve IDs).
 
-use soroban_sdk::{contract, contractimpl, contracttype, Address, Env, Symbol};
+use soroban_sdk::{
+    contract, contractevent, contractimpl, contracttype, symbol_short, Address, Env, Symbol,
+};
+
+/// Evento del ciclo de vida del sello. `accion` es `emitido` o `revocado`
+/// y `org_id` identifica a la organización (nunca datos personales).
+#[contractevent(topics = ["sello"])]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SelloCambio {
+    #[topic]
+    pub accion: Symbol,
+    #[topic]
+    pub org_id: Symbol,
+}
 
 #[contract]
 pub struct SelloRenova;
@@ -41,5 +54,29 @@ impl SelloRenova {
             .get(&DataKey::Admin)
             .expect("contrato sin inicializar");
         admin.require_auth();
+    }
+
+    /// Emite el Sello Renova para una organización. Solo la fundación.
+    /// Publica un evento `("sello", "emitido")` con el `org_id` para que
+    /// el explorador de Stellar pueda mostrar la habilitación.
+    pub fn emitir(env: Env, org_id: Symbol) {
+        Self::require_admin(&env);
+        env.storage()
+            .persistent()
+            .set(&DataKey::Sello(org_id.clone()), &true);
+        SelloCambio {
+            accion: symbol_short!("emitido"),
+            org_id: org_id.clone(),
+        }
+        .publish(&env);
+    }
+
+    /// Consulta si la organización tiene el sello vigente.
+    /// Devuelve `false` cuando nunca se emitió o fue revocado.
+    pub fn verificar(env: Env, org_id: Symbol) -> bool {
+        env.storage()
+            .persistent()
+            .get(&DataKey::Sello(org_id))
+            .unwrap_or(false)
     }
 }
