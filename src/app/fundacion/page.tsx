@@ -70,12 +70,11 @@ export default function FundacionPage() {
         </div>
         <div className="flex items-center gap-2">
           <ModeBadge />
-          <button className="btn-ghost text-xs" onClick={() => confirmReset()}>Reiniciar demo</button>
-        </div>
+                  </div>
       </div>
       {err && <p className="card border-coral text-coral">{err}</p>}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4">
         <Kpi label="Aportes registrados" value={cop(usdToCop(inTotal))} />
         <Kpi label="Fondo común (ñapas)" value={usd(napaTotal)} />
         <Kpi label="Soportes por revisar" value={String(queue.length)} />
@@ -97,7 +96,7 @@ export default function FundacionPage() {
           const t = projectTotals(d, p.id);
           const enough = usdToCop(t.raisedUsd) - t.releasedCop >= m.amountCop;
           return (
-            <div key={`${p.id}-${i}`} className="card grid gap-4 md:grid-cols-[1fr_300px]">
+            <div key={`${p.id}-${i}`} className="card grid gap-4">
               <div className="space-y-2">
                 <p className="text-sm text-noche/60">{org?.name} · <Link className="underline" href={`/proyecto/${p.id}`}>{p.title}</Link></p>
                 <p className="font-display text-xl font-bold">Etapa {i + 1}: {m.title} · {cop(m.amountCop)}</p>
@@ -109,9 +108,9 @@ export default function FundacionPage() {
                   </>
                 )}
                 {!enough && <p className="text-sm text-coral">Ojo: todavía no hay aportes suficientes para entregar esta etapa.</p>}
-                <div className="flex gap-2 pt-2">
+                <div className="flex flex-col gap-2 pt-2">
                   <button className="btn-primary" disabled={!!busy} onClick={() => aprobar(p, i)}>
-                    {busy === `${p.id}-${i}` ? "Firmando…" : "✓ Aprobar y entregar fondos"}
+                    {busy === `${p.id}-${i}` ? "Firmando…" : "✓ Aprobar y entregar"}
                   </button>
                   <button className="btn-ghost" disabled={!!busy} onClick={() => rechazar(p, i)}>Pedir otro soporte</button>
                 </div>
@@ -134,7 +133,7 @@ export default function FundacionPage() {
 
       <section className="space-y-3">
         <h2 className="font-display text-2xl font-bold">Sellos {BRAND.program}</h2>
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4">
           {d.orgs.map((o) => (
             <div key={o.slug} className="space-y-2">
               <PicoSeal org={o} />
@@ -156,7 +155,7 @@ export default function FundacionPage() {
       <section className="space-y-3">
         <h2 className="font-display text-2xl font-bold">Certificados de donación</h2>
         <p className="text-sm text-noche/60">La fundación verifica al donante por fuera de la cadena (prevención de lavado) y emite el certificado con el hash como soporte.</p>
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-2">
           {d.donations.map((x) => (
             <li key={x.id} className="flex items-center justify-between rounded-2xl border-2 border-noche/10 bg-white px-4 py-2 text-sm">
               <span className="font-bold">{usd(x.amountUsd)}</span>
@@ -167,17 +166,6 @@ export default function FundacionPage() {
       </section>
     </div>
   );
-}
-
-function confirmReset() {
-  // Sin diálogos del navegador: un segundo clic en 3 s confirma.
-  const w = window as unknown as { __reset?: number };
-  if (w.__reset && Date.now() - w.__reset < 3000) {
-    db.resetDemo();
-    w.__reset = 0;
-  } else {
-    w.__reset = Date.now();
-  }
 }
 
 function Kpi({ label, value }: { label: string; value: string }) {

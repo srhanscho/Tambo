@@ -95,7 +95,7 @@ export function EvidenceUploader({ project, idx }: { project: Project; idx: numb
           ))}
         </div>
       )}
-      <div className="grid gap-2 sm:grid-cols-[1fr_160px_auto]">
+      <div className="grid gap-2">
         <input className="input text-sm" type="file" accept="image/*,application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} />
         <input className="input text-sm" type="number" value={amount} onChange={(e) => setAmount(Number(e.target.value))} title="Monto de la factura" />
         <button className="btn-primary text-sm" disabled={!file || busy} onClick={send}>

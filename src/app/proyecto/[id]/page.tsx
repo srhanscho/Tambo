@@ -208,6 +208,7 @@ export default function ProjectPage() {
           🎶 Escuchar la canción de la causa
         </button>
       )}
+      <div className="h-4" />
       <div className="sticky bottom-[100px] mt-6">
         <button className="btn-primary w-full border-0 shadow-[0_6px_20px_#1813371a]" onClick={() => setStep("aportar")}>
           Aportar <Icon name="heart" />

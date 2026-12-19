@@ -83,7 +83,7 @@ export default function MapaPage() {
           })}
         </svg>
       </div>
-      <ul className="grid gap-2 sm:grid-cols-3">
+      <ul className="grid gap-2">
         {d.orgs.map((o) => (
           <li key={o.slug} className="card flex items-center justify-between py-3">
             <div>

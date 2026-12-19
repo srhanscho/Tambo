@@ -24,7 +24,7 @@ export default function OrgPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-bold text-noche/50 uppercase">Panel de la organización</p>
-          <select className="input mt-1 font-display text-2xl font-bold" value={org.slug} onChange={(e) => setSlug(e.target.value)}>
+          <select className="input mt-1 font-display text-lg font-bold" value={org.slug} onChange={(e) => setSlug(e.target.value)}>
             {d.orgs.map((o) => (
               <option key={o.slug} value={o.slug}>{o.name}</option>
             ))}
@@ -36,7 +36,7 @@ export default function OrgPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6">
         <section className="card space-y-4">
           <h2 className="font-display text-2xl font-bold">1 · Fortalecimiento {BRAND.program}</h2>
           <p className="text-sm text-noche/70">Completa los tres módulos. Al terminar, {BRAND.foundation} te entrega el Sello y tu organización queda habilitada para pedir fondos.</p>
@@ -48,7 +48,7 @@ export default function OrgPage() {
                   <p className="text-xs text-noche/60">{m.desc}</p>
                 </div>
                 {org.modules[m.key] ? (
-                  <span className="chip bg-caribe text-noche">Completado ✓</span>
+                  <span className="chip shrink-0 bg-caribe whitespace-nowrap text-noche">Completado ✓</span>
                 ) : (
                   <button className="btn-ghost text-sm" onClick={() => db.upsertOrg({ ...org, modules: { ...org.modules, [m.key]: true } })}>
                     Marcar completado
@@ -137,7 +137,7 @@ function NewCampaign({ orgSlug, orgWallet }: { orgSlug: string; orgWallet?: stri
   }
 
   return (
-    <div className="card grid gap-6 lg:grid-cols-[1fr_320px]">
+    <div className="card grid gap-6">
       <div className="space-y-3">
         <input className="input font-bold" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Nombre del proyecto" />
         <textarea className="input min-h-20" value={desc} onChange={(e) => setDesc(e.target.value)} />

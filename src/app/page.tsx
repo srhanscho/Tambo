@@ -22,8 +22,9 @@ export default function Inicio() {
     if (!localStorage.getItem(WELCOME_KEY)) router.replace("/bienvenida");
   }, [router]);
 
-  // La causa destacada es la que tiene más aportes.
-  const ranked = [...d.projects].sort((a, b) => projectTotals(d, b.id).dons.length - projectTotals(d, a.id).dons.length);
+  // La causa destacada es la que recibió el aporte más reciente.
+  const last = (id: string) => projectTotals(d, id).dons.reduce((m, x) => (x.at > m ? x.at : m), "");
+  const ranked = [...d.projects].sort((a, b) => last(b.id).localeCompare(last(a.id)));
   const featured = ranked[0];
   const others = ranked.slice(1);
   const anySimulated = d.projects.some((p) => p.simulated);
@@ -50,9 +51,9 @@ export default function Inicio() {
               <span>{anySimulated ? "Ejemplo · COP" : "COP"}</span>
             </div>
             <div className="flex items-center justify-between">
-              <DrumHitos milestones={featured.milestones} />
+              <DrumHitos milestones={[...featured.milestones].reverse()} />
               <ul className="space-y-1.5">
-                {featured.milestones.map((m, i) => {
+                {[...featured.milestones].reverse().map((m, i) => {
                   const ui = STATUS_UI[m.status];
                   return (
                     <li key={i} className="flex items-center gap-2 text-sm">

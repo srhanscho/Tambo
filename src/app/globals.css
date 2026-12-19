@@ -33,7 +33,7 @@ body {
 }
 
 @utility card {
-  @apply rounded-3xl border-2 border-noche bg-white p-6 shadow-[4px_4px_0_0_var(--color-noche)];
+  @apply rounded-3xl bg-white p-5 shadow-[0_6px_20px_#1813370c,0_1px_3px_#18133708];
 }
 /* Botones: 52 px de alto, radio 26 px, Inter 700 16/20 */
 @utility btn {
