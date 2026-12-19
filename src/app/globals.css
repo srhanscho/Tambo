@@ -80,3 +80,23 @@ body {
 @keyframes pulse-ring {
   to { transform: scale(1.13); opacity: 0.13; }
 }
+
+/* Impresión: recibos y certificados salen limpios, sin barra de pestañas ni fondo de teléfono. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: white !important;
+  }
+  nav,
+  .print\:hidden {
+    display: none !important;
+  }
+  body > div {
+    max-width: none !important;
+    box-shadow: none !important;
+    background: white !important;
+    padding-bottom: 0 !important;
+  }
+}

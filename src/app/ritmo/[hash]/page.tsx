@@ -67,6 +67,7 @@ export default function RitmoPage() {
           <details className="text-sm text-crema/70"><summary className="cursor-pointer">Detalle técnico</summary><p className="mt-1 font-mono text-xs break-all">{hash}</p></details>
           <div className="flex flex-wrap items-center gap-2 text-sm text-crema/80">
             <TxLink hash={hash} simulated={don?.simulated} label="ver transacción" />
+            {don && <Link href={`/recibo/${hash}`} className="text-sm font-bold underline">Recibo para guardar en PDF</Link>}
           </div>
         </div>
       </div>
