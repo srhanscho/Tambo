@@ -1,24 +1,28 @@
 "use client";
 import Image from "next/image";
+import { useEffect } from "react";
 import { BRAND } from "@/config/brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon, type IconName } from "./Icon";
+import { Icon } from "./Icon";
+import { RoleSwitch } from "./RoleSwitch";
+import { ROLE_TABS, roleOfPath, roleStore } from "@/lib/role";
 
-const TABS: { href: string; label: string; icon: IconName; match: (p: string) => boolean }[] = [
-  { href: "/", label: "Inicio", icon: "home", match: (p) => p === "/" || p === "/novedades" },
-  { href: "/causas", label: "Causas", icon: "compass", match: (p) => p.startsWith("/causas") || p.startsWith("/proyecto") || p === "/mapa" },
-  { href: "/mi-ritmo", label: "Mi ritmo", icon: "beat", match: (p) => p.startsWith("/mi-ritmo") || p.startsWith("/ritmo") },
-  { href: "/perfil", label: "Perfil", icon: "user", match: (p) => ["/perfil", "/organizacion", "/fundacion", "/sello"].some((x) => p.startsWith(x)) },
-];
-
+/** Barra de navegación de la vista activa. El panel de la fundación trae su propio menú. */
 export function TabBar() {
   const path = usePathname();
-  if (path === "/bienvenida") return null;
+  const saved = roleStore.use();
+  const owner = roleOfPath(path);
+  const role = owner ?? saved;
+  // Quien entra por un enlace directo conserva esa vista en las pantallas compartidas.
+  useEffect(() => {
+    if (owner && owner !== roleStore.get()) roleStore.set(owner);
+  }, [owner]);
+  if (path === "/" || path === "/bienvenida" || path === "/fundacion") return null;
   return (
-    <nav className={`fixed inset-x-0 bottom-0 z-30 mx-auto flex h-[84px] max-w-[480px] justify-around bg-white px-3 pt-1.5 pb-[calc(18px+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_#18133708] lg:inset-y-0 lg:right-auto lg:h-auto lg:w-56 lg:flex-col lg:justify-start lg:gap-3 lg:overflow-y-auto lg:px-5 lg:py-8 ${path === "/admin" ? "lg:hidden" : ""}`}>
+    <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-30 mx-auto flex h-[84px] max-w-[480px] justify-around bg-white px-3 pt-1.5 pb-[calc(18px+env(safe-area-inset-bottom))] shadow-[0_-4px_20px_#18133708] lg:inset-y-0 lg:right-auto lg:h-auto lg:w-56 lg:flex-col lg:justify-start lg:gap-3 lg:overflow-y-auto lg:px-5 lg:py-8">
       <Image src="/logo.svg" alt={BRAND.name} width={132} height={35} className="mx-auto mb-8 hidden lg:block" />
-      {TABS.map((t) => {
+      {ROLE_TABS[role].map((t) => {
         const on = t.match(path);
         return (
           <Link key={t.href} href={t.href} className={`min-w-[72px] text-center text-sm leading-5 lg:flex lg:items-center lg:gap-2 lg:rounded-3xl lg:py-2 lg:focus-visible:outline-2 lg:focus-visible:outline-offset-2 lg:focus-visible:outline-noche ${on ? "font-bold text-noche" : "text-[#524e67]"}`} aria-current={on ? "page" : undefined}>
@@ -29,6 +33,10 @@ export function TabBar() {
           </Link>
         );
       })}
+      <div className="mt-auto hidden pt-6 lg:block">
+        <p className="mb-1 px-1 text-xs font-bold text-noche/60">Cambiar de vista</p>
+        <RoleSwitch current={role} />
+      </div>
     </nav>
   );
 }

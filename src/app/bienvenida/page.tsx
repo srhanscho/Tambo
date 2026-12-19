@@ -1,38 +1,29 @@
 "use client";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { Icon } from "@/components/Icon";
 import { Mascota } from "@/components/Mascota";
 import { BRAND } from "@/config/brand";
 import { donationHit } from "@/lib/audio/drums";
-import { Sparkles, WELCOME_KEY } from "@/components/Sparkles";
+import { RoleCards } from "@/components/RoleSwitch";
+import { Sparkles } from "@/components/Sparkles";
 
-/** 01 · Bienvenida */
+/** 01 · Bienvenida: cada persona elige su vista. */
 export default function Bienvenida() {
-  const router = useRouter();
   return (
     <div className="flex min-h-[calc(100vh-140px)] flex-col text-center">
-      <div className="pt-10">
+      <div className="pt-2">
         <Image src="/logo.svg" alt={BRAND.name} width={168} height={44} className="mx-auto" priority />
       </div>
-      <button className="relative mx-auto my-8 grid h-[296px] w-full place-items-center" onClick={() => donationHit(40)} aria-label="Tocar el tambor">
-        <span className="absolute h-[248px] w-[248px] rounded-full bg-mango/20 shadow-[0_0_0_26px_#ffc93c1f,0_0_0_52px_#ffc93c0d]" />
+      <button className="relative mx-auto my-2 grid h-[212px] w-full place-items-center" onClick={() => donationHit(40)} aria-label="Tocar el tambor">
+        <span className="absolute h-[168px] w-[168px] rounded-full bg-mango/20 shadow-[0_0_0_18px_#ffc93c1f]" />
         <Sparkles />
-        <Mascota pose="saluda" size={160} className="relative animate-[float_3s_ease-in-out_infinite]" />
+        <Mascota pose="saluda" size={130} className="relative animate-[float_3s_ease-in-out_infinite]" />
       </button>
       <h1 className="h-screen-title">Conoce los proyectos de tu comunidad</h1>
-      <p className="mt-4">{BRAND.slogan}.</p>
-      <div className="mt-auto pt-10">
-        <button
-          className="btn-primary w-full border-0 shadow-none"
-          onClick={() => {
-            localStorage.setItem(WELCOME_KEY, "1");
-            router.push("/");
-          }}
-        >
-          Explorar causas <Icon name="arrow" />
-        </button>
-      </div>
+      <p className="mt-2">{BRAND.slogan}.</p>
+      <section className="mx-auto mt-auto w-full max-w-lg pt-6" aria-labelledby="elige-vista">
+        <h2 id="elige-vista" className="mb-3 font-display text-lg font-bold">¿Cómo quieres entrar?</h2>
+        <RoleCards />
+      </section>
     </div>
   );
 }

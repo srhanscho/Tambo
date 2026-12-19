@@ -1,5 +1,3 @@
-export const WELCOME_KEY = "tambo-bienvenida-vista";
-
 /** Destellos coral y caribe alrededor de la mascota. */
 export function Sparkles() {
   return (

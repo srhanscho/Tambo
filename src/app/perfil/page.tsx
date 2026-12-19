@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BRAND } from "@/config/brand";
 import { Icon, type IconName } from "@/components/Icon";
@@ -8,17 +9,19 @@ import { ModeBadge } from "@/components/ModeBadge";
 import { db } from "@/lib/store";
 import { connectWallet, disconnectWallet, useWallet } from "@/lib/stellar/wallet";
 import { shortHash } from "@/lib/format";
-import { WELCOME_KEY } from "@/components/Sparkles";
+import { RoleCards } from "@/components/RoleSwitch";
+import { roleStore, WELCOME_KEY } from "@/lib/role";
+import { orgStore } from "@/lib/useOrg";
 
 const LINKS: { href: string; icon: IconName; title: string; desc: string }[] = [
-  { href: "/organizacion", icon: "leaf", title: "Soy una organización", desc: "Módulos Renova, campaña y soportes de uso" },
-  { href: "/admin", icon: "seal", title: `Panel de ${BRAND.foundation}`, desc: "Organizaciones, campañas, evidencias, fondos y donantes" },
   { href: "/verificar", icon: "seal", title: "Verificar un Sello", desc: "Consulta en Stellar si una organización está certificada" },
   { href: "/mapa", icon: "pin", title: "Mapa del Atlántico", desc: "Las organizaciones sonando en su municipio" },
 ];
 
-/** Perfil: wallet, accesos para organizaciones y fundación, y opciones del demo. */
+/** Perfil: wallet, cambio de vista y opciones del demo. */
 export default function Perfil() {
+  const router = useRouter();
+  const role = roleStore.use();
   const address = useWallet();
   const [err, setErr] = useState("");
   const [reset, setReset] = useState(0);
@@ -43,6 +46,11 @@ export default function Perfil() {
           </button>
         )}
       </div>
+      <section className="space-y-3">
+        <h2 className="font-display text-xl font-bold">Cambiar de vista</h2>
+        <RoleCards current={role} />
+      </section>
+      <h2 className="font-display text-xl font-bold">Explorar</h2>
       <ul className="space-y-3">
         {LINKS.map((l) => (
           <li key={l.href}>
@@ -69,7 +77,9 @@ export default function Perfil() {
             if (Date.now() - reset < 3000) {
               db.resetDemo();
               localStorage.removeItem(WELCOME_KEY);
-              setReset(0);
+              roleStore.clear();
+              orgStore.clear();
+              router.push("/bienvenida");
             } else setReset(Date.now());
           }}
         >

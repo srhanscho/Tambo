@@ -12,6 +12,7 @@ import { RitmoBars } from "@/components/RitmoBars";
 import { db, projectTotals, useDB } from "@/lib/store";
 import { cop, copToUsd, usd, usdToCop } from "@/lib/format";
 import { fundEscrow } from "@/lib/escrow";
+import { roleStore } from "@/lib/role";
 import { donationHit, play, CANCION } from "@/lib/audio/drums";
 
 type Step = "ver" | "aportar" | "pendiente" | "confirmado" | "error";
@@ -24,6 +25,7 @@ export default function ProjectPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const d = useDB();
+  const donante = roleStore.use() === "donante";
   const p = d.projects.find((x) => x.id === id);
   const [step, setStep] = useState<Step>("ver");
   const [currency, setCurrency] = useState<"COP" | "USD">("COP");
@@ -138,7 +140,8 @@ export default function ProjectPage() {
       </div>
     );
 
-  const aportar = (
+  // Solo la vista de donante puede aportar.
+  const aportar = donante && (
     <button className="btn-primary w-full border-0 shadow-[0_6px_20px_#1813371a]" onClick={() => setStep("aportar")}>
       Aportar <Icon name="heart" />
     </button>
