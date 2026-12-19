@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  contrato:
+    name: Contrato Sello Renova
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts/sello-renova
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - name: Compilar y probar el contrato
+        run: cargo test
+      - name: Verificar formato con rustfmt
+        run: cargo fmt --check
+      - name: Compilar wasm para testnet
+        run: cargo build --release --target wasm32v1-none
+
+  app:
+    name: App Tambó
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Correr pruebas de la app
+        run: npm test
+      - name: Compilar Next.js
+        run: npm run build
+        env:
+          CI: "true"
