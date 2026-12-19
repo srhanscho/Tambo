@@ -51,6 +51,20 @@ fn test_revocar_quita_el_sello() {
 }
 
 #[test]
+#[should_panic(expected = "el sello renova ya fue inicializado")]
+fn test_initialize_no_admite_doble_inicializacion() {
+    let env = Env::default();
+    let admin = Address::generate(&env);
+    let otro_admin = Address::generate(&env);
+    let contract_id = env.register(SelloRenova, ());
+    let client = SelloRenovaClient::new(&env, &contract_id);
+    env.mock_all_auths();
+    client.initialize(&admin);
+    // Un segundo initialize debe abortar para no cambiar la administradora.
+    client.initialize(&otro_admin);
+}
+
+#[test]
 #[should_panic]
 fn test_emitir_rechaza_cuenta_distinta_al_admin() {
     let env = Env::default();

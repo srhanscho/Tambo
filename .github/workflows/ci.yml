@@ -22,6 +22,8 @@ jobs:
         run: cargo test
       - name: Verificar formato con rustfmt
         run: cargo fmt --check
+      - name: Revisar con clippy
+        run: cargo clippy --all-targets -- -D warnings
       - name: Compilar wasm para testnet
         run: cargo build --release --target wasm32v1-none
 
