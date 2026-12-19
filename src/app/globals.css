@@ -74,3 +74,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; }
 }
+@keyframes float {
+  50% { transform: translateY(-5px) rotate(-2deg); }
+}
