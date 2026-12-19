@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🥁 Tambó · Cada peso donado suena
 
-## Getting Started
+Reto **Bloque Solidario** con **Reciclando Sonrisas** (programa Renova) · QuillaBlocks · Barranquilla, 19 de diciembre de 2026.
 
-First, run the development server:
+Tambó lleva a una organización comunitaria del Atlántico desde su fortalecimiento hasta recibir fondos, con cada donación protegida en un **escrow multi-hito sobre Stellar (Trustless Work)**. Y lo hace con identidad caribe: **la transparencia se escucha**.
+
+- Cada proyecto es un **tambor** que se llena con lo que entra al escrow. Cada donación suena como un golpe.
+- Cuando la fundación aprueba la evidencia de un hito se liberan los fondos, se enciende una franja del tambor y suena una **cumbia o un mapalé**. Con los 3 hitos suena **la canción del proyecto**.
+- El donante recibe un **ritmo único** generado con el hash de su transacción: un recibo que se comparte y que cualquiera puede regenerar desde el explorador.
+- El **Sello Renova** se emite en la cadena con estilo de **picó** barranquillero. **Sin picó no hay escrow.**
+- **Compa**, un asistente que habla costeño, arma los hitos de la campaña y revisa la evidencia.
+- La evidencia puede llegar **por WhatsApp** (simulado en el demo): en la cadena solo queda su huella SHA-256.
+- **Mapa del Atlántico** con un tambor por organización. Las más activas suenan más fuerte.
+- **Ñapa**: el donante puede sumar un aporte al fondo común de Renova.
+
+## Recorrido del reto → dónde está en la app
+
+| Paso del reto | En Tambó |
+| --- | --- |
+| 1. Fortalecimiento | `/organizacion`: los 3 módulos de Renova |
+| 2. Habilitación | `/fundacion`: “Emitir Sello en Stellar” (entrada `manageData` firmada por la fundación) y `/sello/[slug]` para verificarlo |
+| 3. Campaña | `/organizacion`: meta, hitos ($500.000 + $250.000 + $250.000) y Compa. Publicar crea el escrow multi-release |
+| 4. Donación protegida | `/proyecto/[id]`: `fund-escrow` en USDC de testnet. Evidencia → `change-milestone-status`. Fundación → `approve-milestone` + `release-milestone-funds` |
+| 5. Transparencia | Tambor, totales (entró / liberado / en escrow), hashes con enlace a stellar.expert, ritmo único y certificado |
+
+## Reglas que cumplimos
+
+- **Ningún dato personal en la cadena.** Las donaciones guardan monto y hash. La evidencia sube solo su SHA-256. El sello guarda un hash de la organización.
+- La verificación de donantes (prevención de lavado) la hace la fundación por fuera; la app emite el certificado con el hash como soporte.
+- **Todo en testnet de Stellar.**
+
+## Cómo correrlo
 
 ```bash
+npm install
+cp .env.example .env.local   # opcional: sin API key funciona en modo demo
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Modo demo** (sin wallet o sin `TRUSTLESS_WORK_API_KEY`): todo el recorrido funciona con transacciones simuladas, marcadas como “demo”.
+- **Modo testnet**: instala [Varial](https://varialwallet.com) (antes Freighter) en Testnet, consigue XLM con Friendbot y USDC de prueba, pon la API key de Trustless Work en `.env.local` y conecta la wallet.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estructura (para repartir el trabajo)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/config/brand.ts         nombre, lema y colores (cambiar el nombre = tocar solo este archivo)
+src/lib/audio/              sintetizador de tambores (Web Audio) y ritmo desde el hash
+src/lib/stellar/            wallet (Varial/Freighter), Sello Renova (manageData + verificación)
+src/lib/trustless/client.ts llamadas a la API de Trustless Work (vía /api/tw para esconder la API key)
+src/lib/escrow.ts           acciones del escrow con modo demo de respaldo
+src/lib/compa.ts            reglas del asistente Compa
+src/lib/store.ts, seed.ts   estado local del demo y datos de ejemplo
+src/components/             Tambor SVG, placa de picó, partitura de ritmo, subida de evidencia
+src/app/                    páginas: /, /proyecto, /ritmo, /organizacion, /fundacion, /sello, /certificado, /mapa
+```
 
-## Learn More
+## Stack
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 16 · Tailwind 4 · Stellar SDK · Freighter/Varial API · Trustless Work (escrow multi-release) · Web Audio API.
