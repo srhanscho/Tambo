@@ -1,0 +1,55 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { Icon, Pill } from "@/components/Icon";
+import { DrumHitos } from "@/components/DrumHitos";
+import { projectTotals, useDB } from "@/lib/store";
+import { cop, usdToCop } from "@/lib/format";
+
+/** Causas: todas las campañas publicadas, con búsqueda por nombre o municipio. */
+export default function Causas() {
+  const d = useDB();
+  const [q, setQ] = useState("");
+  const list = d.projects.filter((p) => {
+    const org = d.orgs.find((o) => o.slug === p.orgSlug);
+    return `${p.title} ${org?.name} ${org?.municipio}`.toLowerCase().includes(q.toLowerCase());
+  });
+  return (
+    <div className="space-y-4">
+      <h1 className="h-screen-title">Causas</h1>
+      <input className="input" placeholder="Busca por causa, organización o municipio" value={q} onChange={(e) => setQ(e.target.value)} />
+      <Link href="/mapa" className="flex h-11 items-center gap-1.5 text-sm font-bold">
+        <Icon name="pin" size={16} /> Ver en el mapa del Atlántico <Icon name="right" size={16} />
+      </Link>
+      {list.length === 0 && <p className="text-noche/60">No encontramos causas con ese nombre.</p>}
+      <ul className="space-y-3">
+        {list.map((p) => {
+          const org = d.orgs.find((o) => o.slug === p.orgSlug);
+          const t = projectTotals(d, p.id);
+          const pct = Math.min(100, Math.round((usdToCop(t.raisedUsd) / p.goalCop) * 100));
+          return (
+            <li key={p.id}>
+              <Link href={`/proyecto/${p.id}`} className="soft-card flex items-center gap-3 p-3">
+                <DrumHitos milestones={p.milestones} size={72} />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <h2 className="font-display leading-5 font-bold">{p.title}</h2>
+                  <p className="text-sm text-[#524e67]">
+                    {org?.name} · {org?.municipio}
+                  </p>
+                  <div className="h-2 overflow-hidden rounded-full bg-noche/10">
+                    <div className="h-full rounded-full bg-caribe" style={{ width: `${pct}%` }} />
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <b>{cop(usdToCop(t.raisedUsd))}</b>
+                    <span>de {cop(p.goalCop)}</span>
+                  </div>
+                  {org?.sello && <Pill icon="seal">Sello Renova</Pill>}
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
