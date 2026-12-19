@@ -7,19 +7,64 @@ import type {
   ChangeMilestoneStatusPayload,
   ApproveMilestonePayload,
   MultiReleaseReleaseFundsPayload,
+  GetEscrowsFromIndexerResponse,
 } from "@trustless-work/escrow/types";
 
 type Unsigned = { status: string; unsignedTransaction?: string; message?: string };
+type ApiError = { status?: string; message?: string; error?: string };
+type QueryValue = string | string[] | boolean | undefined;
+
+// Traduce las respuestas de error a mensajes claros para la interfaz.
+function errorMessage(status: number, json: ApiError): string {
+  if (status === 503 && (json.error ?? "").includes("TRUSTLESS_WORK_API_KEY")) {
+    return "Falta la API key de Trustless Work en el servidor.";
+  }
+  if (status === 503) return "Trustless Work no está disponible en este momento. Inténtalo de nuevo.";
+  if (status >= 500) return json.message || "Trustless Work tuvo un error. Inténtalo de nuevo en un momento.";
+  if (status === 404) return "No encontramos el contrato en Trustless Work.";
+  return json.message || json.error || `Trustless Work respondió ${status}`;
+}
+
+async function request<T>(url: string, init: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, init);
+  } catch {
+    throw new Error("No pudimos conectar con Trustless Work. Revisa tu conexión e inténtalo de nuevo.");
+  }
+  const json = (await res.json().catch(() => ({}))) as ApiError & T;
+  if (!res.ok) throw new Error(errorMessage(res.status, json));
+  return json as T;
+}
 
 async function call<T>(path: string, body: unknown, method = "POST"): Promise<T> {
-  const res = await fetch(`/api/tw/${path}`, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(json?.message || json?.error || `Trustless Work respondió ${res.status}`);
-  return json as T;
+  const init: RequestInit = { method };
+  // fetch rechaza un body en GET: solo lo enviamos en las llamadas que lo necesitan.
+  if (method !== "GET") {
+    init.headers = { "Content-Type": "application/json" };
+    init.body = JSON.stringify(body);
+  }
+  return request<T>(`/api/tw/${path}`, init);
+}
+
+// Serializa los parámetros como lo hace axios en la librería de Trustless Work:
+// los arreglos viajan como `contractIds[]=...`.
+function query(params: Record<string, QueryValue>): string {
+  const qs = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      for (const item of value) qs.append(`${key}[]`, item);
+    } else {
+      qs.append(key, String(value));
+    }
+  }
+  const serialized = qs.toString();
+  return serialized ? `?${serialized}` : "";
+}
+
+async function get<T>(path: string, params: Record<string, QueryValue>): Promise<T> {
+  return request<T>(`/api/tw/${path}${query(params)}`, { method: "GET" });
 }
 
 const T = "multi-release";
@@ -31,6 +76,11 @@ export const tw = {
   release: (p: MultiReleaseReleaseFundsPayload) => call<Unsigned>(`escrow/${T}/release-milestone-funds`, p),
   send: (signedXdr: string) =>
     call<{ status: string; message?: string; contractId?: string; escrow?: unknown }>(`helper/send-transaction`, { signedXdr }),
+  getEscrowByContractIds: (contractId: string) =>
+    get<GetEscrowsFromIndexerResponse[]>("helper/get-escrow-by-contract-ids", {
+      contractIds: [contractId],
+      validateOnChain: true,
+    }),
 };
 
 export async function twEnabled(): Promise<boolean> {
