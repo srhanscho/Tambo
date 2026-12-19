@@ -60,3 +60,17 @@ body {
 @utility title {
   @apply font-display text-[32px] leading-[38px] font-bold;
 }
+
+/* Mockups v2: tarjetas blancas suaves y títulos de pantalla */
+@utility soft-card {
+  @apply overflow-hidden rounded-3xl bg-white shadow-[0_6px_20px_#1813370c,0_1px_3px_#18133708];
+}
+@utility h-screen-title {
+  @apply font-display text-[32px] leading-[38px] font-bold tracking-[-1px];
+}
+.art-hero {
+  background: url(/hero-pumarejo.jpg) center center / cover;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; }
+}

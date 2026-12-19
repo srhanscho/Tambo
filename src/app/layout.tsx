@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins, Inter } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
-import { Header } from "@/components/Header";
+import { TabBar } from "@/components/TabBar";
 import { Hydrated } from "@/components/Hydrated";
 import { BRAND } from "@/config/brand";
 
@@ -14,19 +14,21 @@ export const metadata: Metadata = {
   description: BRAND.pitch,
 };
 
+export const viewport: Viewport = { themeColor: "#FFF8E7", width: "device-width", initialScale: 1, viewportFit: "cover" };
+
+// Móvil primero: la app vive en una columna de teléfono, centrada en pantallas grandes.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${poppins.variable} ${inter.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">
-        <Suspense fallback={<div className="h-16 border-b-2 border-noche" />}>
-          <Header />
+      <body className="min-h-full bg-[#ece4d0] font-sans">
+        <div className="relative mx-auto min-h-screen max-w-[480px] bg-crema pb-[110px] shadow-[0_0_40px_#18133715]">
+          <main className="px-6 pt-6">
+            <Hydrated>{children}</Hydrated>
+          </main>
+        </div>
+        <Suspense>
+          <TabBar />
         </Suspense>
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-          <Hydrated>{children}</Hydrated>
-        </main>
-        <footer className="border-t-2 border-noche/10 py-6 text-center text-sm text-noche/60">
-          {BRAND.name} · {BRAND.slogan} · Barranquilla, Colombia · Hecho para {BRAND.foundation}
-        </footer>
       </body>
     </html>
   );
