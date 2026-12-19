@@ -41,8 +41,7 @@ export async function verificarSello(orgId: string): Promise<boolean> {
 }
 
 /** Igual que `verificarSello` pero con el detalle del resultado. */
-export async function consultarSello(orgId: string): Promise<VerificacionSello> {
-  if (!/^[A-Za-z0-9_]{1,32}$/.test(orgId)) {
+export async function consultarSello(orgId: string): Promise<VerificacionSello> {  if (!/^[A-Za-z0-9_]{1,32}$/.test(orgId)) {
     throw new Error("org_id inválido: usa de 1 a 32 caracteres (letras, números o _).");
   }
   const server = new rpc.Server(RPC_URL);
@@ -74,4 +73,40 @@ export async function consultarSello(orgId: string): Promise<VerificacionSello> 
     vigente: Boolean(scValToNative(sim.result.retval)),
     contractId: SELLO_CONTRACT_ID,
   };
+}
+
+export type EventoSello = {
+  orgId: string;
+  accion: "emitido" | "revocado";
+  ledger: number;
+  txHash: string;
+};
+
+/**
+ * Historial de eventos del sello en la cadena (emisiones y revocaciones).
+ * Si se pasa `orgId`, filtra los eventos de esa organización. La RPC de
+ * testnet conserva los eventos recientes (~3000 ledgers hacia atrás).
+ */
+export async function historialSello(orgId?: string): Promise<EventoSello[]> {
+  const server = new rpc.Server(RPC_URL);
+  const { sequence } = await server.getLatestLedger();
+  const res = await server.getEvents({
+    filters: [{ type: "contract", contractIds: [SELLO_CONTRACT_ID] }],
+    startLedger: Math.max(1, sequence - 3000),
+  });
+  const historial: EventoSello[] = [];
+  for (const ev of res.events) {
+    const topics = (ev.topic ?? []).map((t) => scValToNative(t) as unknown);
+    const [marca, accion, orgIdTopico] = topics;
+    if (marca !== "sello") continue;
+    if (typeof accion !== "string" || typeof orgIdTopico !== "string") continue;
+    if (orgId && orgIdTopico !== orgId) continue;
+    historial.push({
+      orgId: orgIdTopico,
+      accion: accion === "revocado" ? "revocado" : "emitido",
+      ledger: ev.ledger,
+      txHash: ev.txHash,
+    });
+  }
+  return historial;
 }
