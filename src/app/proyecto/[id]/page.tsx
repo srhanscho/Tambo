@@ -7,6 +7,7 @@ import { Drum } from "@/components/Drum";
 import { PicoSeal } from "@/components/PicoSeal";
 import { MilestoneList } from "@/components/MilestoneList";
 import { ModeBadge } from "@/components/ModeBadge";
+import { EscrowSync } from "@/components/EscrowSync";
 import { TxLink } from "@/components/TxLink";
 import { db, projectTotals, useDB } from "@/lib/store";
 import { cop, usd, usdToCop, explorerContract, shortHash } from "@/lib/format";
@@ -95,6 +96,8 @@ export default function ProjectPage() {
             )}
           </div>
         </div>
+
+        <EscrowSync key={p.contractId} project={p} />
 
         <section className="space-y-3">
           <h2 className="font-display text-2xl font-extrabold">Hitos y evidencia</h2>
