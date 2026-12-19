@@ -69,6 +69,10 @@ export const db = {
       : [...d.projects, p];
     save({ ...d, projects });
   },
+  updateDonation(id: string, patch: Partial<Donation>) {
+    const d = load();
+    save({ ...d, donations: d.donations.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
+  },
   addDonation(don: Donation) {
     const d = load();
     save({ ...d, donations: [...d.donations, don] });
@@ -83,6 +87,9 @@ export function projectTotals(d: DB, projectId: string) {
   const releasedCop = p ? p.milestones.filter((m) => m.status === "liberado").reduce((s, m) => s + m.amountCop, 0) : 0;
   return { dons, raisedUsd, napaUsd, releasedCop };
 }
+
+/** Solo las campañas aprobadas por la fundación se muestran a donantes. */
+export const isPublic = (p: { review?: string }) => !p.review || p.review === "aprobada";
 
 export const hasSello = (o?: Org) => !!o?.sello;
 export const modulesDone = (o: Org) => Object.values(o.modules).filter(Boolean).length;

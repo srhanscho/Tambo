@@ -11,7 +11,6 @@ import { db, modulesDone, useDB } from "@/lib/store";
 import { MODULES, type Project } from "@/lib/types";
 import { cop, slugify } from "@/lib/format";
 import { suggestCampaign } from "@/lib/compa";
-import { deployEscrow } from "@/lib/escrow";
 
 export default function OrgPage() {
   const d = useDB();
@@ -86,6 +85,8 @@ export default function OrgPage() {
             <div key={p.id} className="card space-y-3">
               <div className="flex items-center justify-between">
                 <p className="font-display text-xl font-bold">{p.title}</p>
+                {p.review === "pendiente" && <span className="chip bg-mango/40">En revisión</span>}
+                {p.review === "rechazada" && <span className="chip bg-coral/30">Con ajustes: {p.reviewNote}</span>}
                 <Link href={`/proyecto/${p.id}`} className="chip bg-mango/40 font-bold">Ver la causa →</Link>
               </div>
               <MilestoneList project={p}>{(i) => <EvidenceUploader project={p} idx={i} />}</MilestoneList>
@@ -97,7 +98,7 @@ export default function OrgPage() {
   );
 }
 
-function NewCampaign({ orgSlug, orgWallet }: { orgSlug: string; orgWallet?: string }) {
+function NewCampaign({ orgSlug }: { orgSlug: string; orgWallet?: string }) {
   const [title, setTitle] = useState("Tambores y sonido para bailar reciclando");
   const [item, setItem] = useState("tambores y equipo de sonido");
   const [goal, setGoal] = useState(1_000_000);
@@ -108,6 +109,7 @@ function NewCampaign({ orgSlug, orgWallet }: { orgSlug: string; orgWallet?: stri
     { title: "Jornada de lanzamiento y registro", amountCop: 250_000 },
   ]);
   const [compa, setCompa] = useState("");
+  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const sum = ms.reduce((s, m) => s + m.amountCop, 0);
@@ -126,15 +128,24 @@ function NewCampaign({ orgSlug, orgWallet }: { orgSlug: string; orgWallet?: stri
         simulated: true,
         createdAt: new Date().toISOString(),
       };
-      const r = await deployEscrow(base, orgWallet);
-      db.upsertProject({ ...base, contractId: r.contractId, deployTx: r.txHash, simulated: r.simulated });
-      window.location.href = `/proyecto/${base.id}`;
+      // La fundación revisa la campaña y es quien abre el escrow al aprobarla.
+      db.upsertProject({ ...base, review: "pendiente" });
+      setSent(true);
     } catch (e) {
       setErr((e as Error).message);
     } finally {
       setBusy(false);
     }
   }
+
+  if (sent)
+    return (
+      <div className="card space-y-2">
+        <p className="font-display text-xl font-bold">Tu campaña está en revisión</p>
+        <p className="text-sm">{BRAND.foundation} la revisa y, al aprobarla, abre el escrow en Stellar. Te avisamos en Novedades.</p>
+        <button className="btn-ghost" onClick={() => setSent(false)}>Crear otra campaña</button>
+      </div>
+    );
 
   return (
     <div className="card grid gap-6">
@@ -156,7 +167,7 @@ function NewCampaign({ orgSlug, orgWallet }: { orgSlug: string; orgWallet?: stri
           Suma de etapas: {cop(sum)} {sum === goal ? "✓ cuadra con la meta" : `(la meta es ${cop(goal)})`}
         </p>
         <button className="btn-primary" disabled={busy || sum !== goal} onClick={create}>
-          {busy ? "Publicando…" : "Publicar la causa"}
+          {busy ? "Enviando…" : "Enviar a revisión"}
         </button>
         {err && <p className="text-sm text-coral">{err}</p>}
       </div>

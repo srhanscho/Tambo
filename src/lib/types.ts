@@ -62,6 +62,9 @@ export type Project = {
   milestones: Milestone[];
   contractId?: string;
   deployTx?: string;
+  // Revisión de la fundación antes de abrir el escrow. Sin valor = aprobada (datos de ejemplo).
+  review?: "pendiente" | "aprobada" | "rechazada";
+  reviewNote?: string;
   simulated: boolean;
   createdAt: string;
 };
@@ -75,6 +78,10 @@ export type Donation = {
   txHash: string;
   at: string;
   simulated: boolean;
+  // Verificación previa del donante (prevención de lavado), hecha por la fundación fuera de la cadena.
+  // Solo guardamos el estado y una referencia interna, nunca nombre ni documento.
+  kyc?: "pendiente" | "verificado";
+  kycRef?: string;
 };
 
 export type DB = {

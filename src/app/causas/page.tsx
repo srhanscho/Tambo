@@ -3,14 +3,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon, Pill } from "@/components/Icon";
 import { DrumHitos } from "@/components/DrumHitos";
-import { projectTotals, useDB } from "@/lib/store";
+import { isPublic, projectTotals, useDB } from "@/lib/store";
 import { cop, usdToCop } from "@/lib/format";
 
 /** Causas: todas las campañas publicadas, con búsqueda por nombre o municipio. */
 export default function Causas() {
   const d = useDB();
   const [q, setQ] = useState("");
-  const list = d.projects.filter((p) => {
+  const list = d.projects.filter(isPublic).filter((p) => {
     const org = d.orgs.find((o) => o.slug === p.orgSlug);
     return `${p.title} ${org?.name} ${org?.municipio}`.toLowerCase().includes(q.toLowerCase());
   });

@@ -36,6 +36,19 @@ export async function emitirSello(org: Org, issuer: string | null): Promise<Sell
   return { txHash: hash, issuedAt, dataKey, dataValue, issuer, simulated: false };
 }
 
+/** Revoca el sello borrando la entrada manageData de la cuenta de la fundación. */
+export async function revocarSello(s: Sello): Promise<string> {
+  if (s.simulated || !s.issuer) return fakeTxHash(`revoke${s.dataKey}`);
+  const account = await horizon().loadAccount(s.issuer);
+  const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: STELLAR.passphrase })
+    .addOperation(Operation.manageData({ name: s.dataKey, value: null }))
+    .setTimeout(180)
+    .build();
+  const { signed, hash } = await signXdr(tx.toXDR());
+  await horizon().submitTransaction(TransactionBuilder.fromXDR(signed, STELLAR.passphrase));
+  return hash;
+}
+
 export type SelloCheck = { ok: boolean; onChainValue?: string; reason?: string };
 
 export async function verificarSello(s: Sello): Promise<SelloCheck> {

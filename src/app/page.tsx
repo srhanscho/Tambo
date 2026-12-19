@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { CircleButton, Icon, type IconName } from "@/components/Icon";
 import { DrumHitos, STATUS_UI } from "@/components/DrumHitos";
 import { WELCOME_KEY } from "@/components/Sparkles";
-import { projectTotals, useDB } from "@/lib/store";
+import { isPublic, projectTotals, useDB } from "@/lib/store";
 import { cop } from "@/lib/format";
 
 const CHIP: { icon: IconName; bg: string }[] = [
@@ -24,7 +24,7 @@ export default function Inicio() {
 
   // La causa destacada es la que recibió el aporte más reciente.
   const last = (id: string) => projectTotals(d, id).dons.reduce((m, x) => (x.at > m ? x.at : m), "");
-  const ranked = [...d.projects].sort((a, b) => last(b.id).localeCompare(last(a.id)));
+  const ranked = d.projects.filter(isPublic).sort((a, b) => last(b.id).localeCompare(last(a.id)));
   const featured = ranked[0];
   const others = ranked.slice(1);
   const anySimulated = d.projects.some((p) => p.simulated);
