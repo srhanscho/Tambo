@@ -12,7 +12,7 @@ import { WELCOME_KEY } from "@/components/Sparkles";
 
 const LINKS: { href: string; icon: IconName; title: string; desc: string }[] = [
   { href: "/organizacion", icon: "leaf", title: "Soy una organización", desc: "Módulos Renova, campaña y soportes de uso" },
-  { href: "/fundacion", icon: "seal", title: `Panel de ${BRAND.foundation}`, desc: "Sellos, revisión de soportes y certificados" },
+  { href: "/admin", icon: "seal", title: `Panel de ${BRAND.foundation}`, desc: "Organizaciones, campañas, evidencias, fondos y donantes" },
   { href: "/mapa", icon: "pin", title: "Mapa del Atlántico", desc: "Las organizaciones sonando en su municipio" },
 ];
 
