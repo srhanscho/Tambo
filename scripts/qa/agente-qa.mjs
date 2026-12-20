@@ -78,6 +78,7 @@ function vigila(page, ctx) {
   page.on("console", (m) => {
     const t = m.text();
     if (/Download the React DevTools|\[HMR\]|\[Fast Refresh\]/.test(t)) return;
+    if (/\/favicon\.ico$/.test(m.location().url)) return; // el navegador lo pide solo al abrir rutas que no son HTML
     if (/status of 404/.test(t) && /no-existe|inexistente/.test(ctx.ruta())) return;
     if (m.type() === "error") anota({ tipo: "consola-error", ruta: ctx.ruta(), contexto: ctx.nombre, detalle: t.slice(0, 300) });
     else if (m.type() === "warning") anota({ tipo: "consola-aviso", ruta: ctx.ruta(), contexto: ctx.nombre, detalle: t.slice(0, 200) });
@@ -185,7 +186,7 @@ async function tocaBotones(page, ctx, ruta) {
 async function flujoBienvenida(page, ctx) {
   ctx.actual = "flujo: bienvenida";
   await page.goto(BASE + "/", { waitUntil: "load" });
-  await page.waitForTimeout(800);
+  await page.waitForURL("**/bienvenida", { timeout: 8000 }).catch(() => {});
   if (!page.url().includes("/bienvenida")) anota({ tipo: "flujo-roto", ruta: "/", contexto: ctx.nombre, detalle: `La primera visita no lleva a /bienvenida, quedó en ${page.url().replace(BASE, "")}` });
   for (const [rol, texto, destino] of [["donante", /donante/i, "/donante"], ["organizacion", /organizaci/i, "/organizacion"], ["fundacion", /fundaci/i, "/fundacion"]]) {
     await page.goto(BASE + "/bienvenida", { waitUntil: "load" });
@@ -195,7 +196,7 @@ async function flujoBienvenida(page, ctx) {
     await enlace.click();
     await page.waitForURL(`**${destino}`, { timeout: 8000 }).catch(() => anota({ tipo: "flujo-roto", ruta: "/bienvenida", contexto: ctx.nombre, detalle: `Elegir ${rol} no lleva a ${destino} (quedó en ${page.url().replace(BASE, "")})` }));
     await page.goto(BASE + "/", { waitUntil: "load" });
-    await page.waitForTimeout(800);
+    await page.waitForURL(`**${destino}`, { timeout: 8000 }).catch(() => {});
     if (!page.url().endsWith(destino)) anota({ tipo: "flujo-roto", ruta: "/", contexto: ctx.nombre, detalle: `Tras elegir ${rol}, volver a / no recuerda la vista (quedó en ${page.url().replace(BASE, "")})` });
   }
 }
