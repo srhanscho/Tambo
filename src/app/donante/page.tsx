@@ -168,7 +168,9 @@ export default function Inicio() {
           <section className="flex flex-col" aria-labelledby="mapa-atlantico">
             <h2 id="mapa-atlantico" className="mb-4 font-display text-2xl font-bold">Mapa del Atlántico</h2>
             <Link href="/mapa" className="soft-card flex flex-1 flex-col justify-between bg-caribe/15 p-3">
-              <MapaAtlantico d={d} labels={false} className="my-auto h-auto w-full" />
+              <div className="pointer-events-none relative my-auto h-72 overflow-hidden rounded-[18px] lg:h-80" aria-hidden="true">
+                <MapaAtlantico d={d} interactivo={false} className="h-full w-full" />
+              </div>
               <span className="flex items-center justify-between rounded-2xl bg-white p-4">
                 <span>
                   <b className="font-display">Explora el mapa</b>

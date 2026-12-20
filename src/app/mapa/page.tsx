@@ -37,8 +37,8 @@ export default function MapaPage() {
         <button className="btn-primary" onClick={() => d.orgs.forEach((o, i) => tocar(o.slug, i * 0.45))}><Icon name="music" size={18} /> Tocar el mapa</button>
         </div>
       </div>
-      <div className="card overflow-hidden p-0">
-        <MapaAtlantico d={d} beat={beat} onPick={(slug) => tocar(slug)} className="mx-auto h-auto max-h-[70vh] w-full bg-caribe/10" />
+      <div className="card relative h-[62vh] min-h-96 overflow-hidden p-0">
+        <MapaAtlantico d={d} beat={beat} onPick={(slug) => tocar(slug)} className="h-full w-full" />
       </div>
       <ul className="grid gap-2">
         {d.orgs.map((o) => (
