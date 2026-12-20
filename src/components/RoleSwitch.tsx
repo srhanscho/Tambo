@@ -1,26 +1,33 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Icon } from "./Icon";
 import { chooseRole, ROLE_INFO, ROLES, type Role } from "@/lib/role";
+import { salir, useSesion } from "@/lib/auth/client";
+import { shortHash } from "@/lib/format";
 
-/** Tarjetas para elegir la vista, en la bienvenida y en Perfil. */
+/** Las tres puertas de Tambó. Donar es libre; organización y fundación piden entrar con una wallet autorizada. */
 export function RoleCards({ current, className = "space-y-3" }: { current?: Role; className?: string }) {
+  const sesion = useSesion();
   return (
     <ul className={`text-left ${className}`}>
       {ROLES.map((r) => {
         const { label, desc, home, icon } = ROLE_INFO[r];
         const on = r === current;
+        const libre = r === "donante" || sesion?.role === r;
+        const href = libre ? home : `/entrar?next=${encodeURIComponent(home)}&necesita=${r}`;
         return (
           <li key={r}>
-            <Link href={home} onClick={() => chooseRole(r)} aria-current={on ? "true" : undefined} className={`soft-card flex h-full items-center gap-3 border-2 p-4 ${on ? "border-mango" : "border-transparent"}`}>
+            <Link href={href} onClick={() => r === "donante" && chooseRole(r)} aria-current={on ? "true" : undefined} className={`soft-card flex h-full items-center gap-3 border-2 p-4 ${on ? "border-mango" : "border-transparent"}`}>
               <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${on ? "bg-mango" : "bg-caribe/30"}`}>
                 <Icon name={icon} />
               </span>
               <span className="flex-1">
                 <b>{label}</b>
                 <small className="block text-sm">{desc}</small>
+                {!libre && <small className="mt-1 flex items-center gap-1 text-[13px] font-semibold text-noche/60"><Icon name="lock" size={13} /> Requiere wallet autorizada</small>}
               </span>
-              <Icon name={on ? "check" : "right"} size={18} />
+              <Icon name={on ? "check" : libre ? "right" : "lock"} size={18} />
             </Link>
           </li>
         );
@@ -29,16 +36,23 @@ export function RoleCards({ current, className = "space-y-3" }: { current?: Role
   );
 }
 
-/** Selector compacto para las barras de navegación. */
-export function RoleSwitch({ current, className = "" }: { current: Role; className?: string }) {
+/** Quién está dentro (validado por el servidor) y cómo salir. Reemplaza al selector libre de vistas. */
+export function SesionBox({ className = "" }: { className?: string }) {
+  const router = useRouter();
+  const sesion = useSesion();
+  if (!sesion) return null;
+  if (!sesion.address)
+    return (
+      <Link href="/entrar" className={`flex items-center gap-2 rounded-[12px] bg-[var(--color-fill)] px-3 py-2 text-sm font-semibold ${className}`}>
+        <Icon name="wallet" size={16} /> Entrar con wallet
+      </Link>
+    );
+  const rol = ROLE_INFO[sesion.role ?? "donante"];
   return (
-    <div role="group" aria-label="Cambiar de vista" className={`rounded-2xl bg-noche/5 p-1 text-sm ${className}`}>
-      {ROLES.map((r) => (
-        <Link key={r} href={ROLE_INFO[r].home} onClick={() => chooseRole(r)} aria-current={r === current ? "true" : undefined} className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 whitespace-nowrap ${r === current ? "bg-white font-bold shadow-sm" : "text-[#524e67]"}`}>
-          <Icon name={ROLE_INFO[r].icon} size={16} />
-          {ROLE_INFO[r].label}
-        </Link>
-      ))}
+    <div className={`space-y-1 rounded-[12px] bg-[var(--color-fill)] p-3 text-sm ${className}`}>
+      <p className="flex items-center gap-2 font-semibold"><Icon name={rol.icon} size={16} /> {rol.label}</p>
+      <p className="font-mono text-xs text-noche/60">{shortHash(sesion.address, 5)}</p>
+      <button className="cursor-pointer text-[13px] font-semibold text-coral" onClick={() => salir().then(() => router.replace("/donante"))}>Salir</button>
     </div>
   );
 }

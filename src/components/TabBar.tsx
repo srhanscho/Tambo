@@ -5,7 +5,7 @@ import { BRAND } from "@/config/brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "./Icon";
-import { RoleSwitch } from "./RoleSwitch";
+import { SesionBox } from "./RoleSwitch";
 import { ROLE_TABS, roleOfPath, roleStore } from "@/lib/role";
 
 /** Barra de navegación de la vista activa. El panel de la fundación trae su propio menú. */
@@ -34,8 +34,7 @@ export function TabBar() {
         );
       })}
       <div className="mt-auto hidden pt-6 lg:block">
-        <p className="mb-1 px-1 text-xs font-bold text-noche/60">Cambiar de vista</p>
-        <RoleSwitch current={role} />
+        <SesionBox />
       </div>
     </nav>
   );

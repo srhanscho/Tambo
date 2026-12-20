@@ -10,7 +10,8 @@ import { Mascota } from "@/components/Mascota";
 import { db } from "@/lib/store";
 import { connectWallet, disconnectWallet, usePollarLogin, useWallet } from "@/lib/stellar/wallet";
 import { shortHash } from "@/lib/format";
-import { RoleCards } from "@/components/RoleSwitch";
+import { RoleCards, SesionBox } from "@/components/RoleSwitch";
+import { useSesion } from "@/lib/auth/client";
 import { roleStore, WELCOME_KEY } from "@/lib/role";
 import { orgStore } from "@/lib/useOrg";
 
@@ -22,7 +23,9 @@ const LINKS: { href: string; icon: IconName; title: string; desc: string }[] = [
 /** Perfil: wallet, cambio de vista y opciones del demo. */
 export default function Perfil() {
   const router = useRouter();
-  const role = roleStore.use();
+  const sesion = useSesion();
+  const guardado = roleStore.use();
+  const role = sesion?.role ?? guardado;
   const address = useWallet();
   const pollarLogin = usePollarLogin();
   const [err, setErr] = useState("");
@@ -75,7 +78,8 @@ export default function Perfil() {
         </details>
       )}
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold">Cambiar de vista</h2>
+        <h2 className="font-display text-xl font-bold">Tu acceso</h2>
+        <SesionBox />
         <RoleCards current={role} />
       </section>
       <section className="space-y-2">

@@ -1,27 +1,34 @@
 "use client";
+import { useEffect } from "react";
 import { Mascota } from "@/components/Mascota";
 import { ModeBadge } from "@/components/ModeBadge";
+import { Ilustracion } from "@/components/Ilustracion";
+import { SesionBox } from "@/components/RoleSwitch";
+import { useSesion } from "@/lib/auth/client";
 import { orgStore, useOrg } from "@/lib/useOrg";
 
-/** Encabezado común de la vista de organización. */
+/** Encabezado común de la vista de organización. La organización la fija la sesión, no un selector. */
 export default function OrgLayout({ children }: { children: React.ReactNode }) {
-  const { org, orgs } = useOrg();
+  const sesion = useSesion();
+  const { org } = useOrg();
+  // El servidor dijo a qué organización pertenece esta wallet: esa es la única que se puede ver.
+  useEffect(() => {
+    if (sesion?.org && orgStore.get() !== sesion.org) orgStore.set(sesion.org);
+  }, [sesion?.org]);
   return (
     <div className="space-y-6">
+      <div className="relative -mx-6 -mt-6 h-28 overflow-hidden lg:mx-0 lg:mt-0 lg:h-36 lg:rounded-[22px]">
+        <Ilustracion nombre={org.slug.includes("artesan") ? "artesanias" : org.slug.includes("manglar") ? "manglares" : "biblioteca"} prioridad />
+      </div>
       <header className="flex items-center justify-between gap-4">
         <div className="min-w-0 flex-1 space-y-2">
-          <label className="block">
-            <span className="text-sm font-bold text-noche/60">Vista de organización</span>
-            <select className="input mt-1 font-display font-bold" value={org.slug} onChange={(e) => orgStore.set(e.target.value)}>
-              {orgs.map((o) => (
-                <option key={o.slug} value={o.slug}>{o.name}</option>
-              ))}
-            </select>
-          </label>
+          <p className="text-[13px] font-semibold tracking-wide text-[var(--color-label2)] uppercase">Tu organización</p>
+          <h1 className="font-display text-[28px] leading-8 font-bold tracking-[-0.02em]">{org.name}</h1>
           <ModeBadge />
         </div>
         <Mascota pose={org.sello ? "corre" : "lee"} size={96} alt="" />
       </header>
+      <SesionBox className="lg:hidden" />
       {children}
     </div>
   );

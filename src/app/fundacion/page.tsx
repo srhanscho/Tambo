@@ -7,7 +7,7 @@ import { Icon, Pill, type IconName } from "@/components/Icon";
 import { DrumHitos, STATUS_UI } from "@/components/DrumHitos";
 import { Mascota } from "@/components/Mascota";
 import { ModeBadge } from "@/components/ModeBadge";
-import { RoleSwitch } from "@/components/RoleSwitch";
+import { SesionBox } from "@/components/RoleSwitch";
 import { TxLink } from "@/components/TxLink";
 import { db, modulesDone, projectTotals, useDB } from "@/lib/store";
 import { cop, usd, usdToCop } from "@/lib/format";
@@ -86,12 +86,11 @@ export default function Admin() {
         <div className="mt-auto space-y-3 text-sm">
           <ModeBadge />
           <p className="flex items-center gap-2 font-semibold"><Icon name="seal" size={16} /> Sello {BRAND.program}</p>
-          <RoleSwitch current="fundacion" />
+          <SesionBox />
         </div>
       </aside>
 
       <div className="flex-1 overflow-y-auto">
-        <RoleSwitch current="fundacion" className="flex justify-around rounded-none md:hidden" />
         {/* menú compacto en pantallas pequeñas */}
         {/* control segmentado al estilo iOS, con vidrio esmerilado al hacer scroll */}
         <div className="glass sticky top-0 z-10 border-b border-[var(--color-separator)] px-3 py-2 md:hidden">
@@ -118,6 +117,7 @@ export default function Admin() {
           <span className="grid h-9 w-9 place-items-center rounded-full bg-white shadow-sm"><Icon name="bell" size={18} /></span>
         </div>
         <div className="mx-auto max-w-6xl space-y-6 p-6 pb-32 md:px-10 md:pt-6">
+          <SesionBox className="md:hidden" />
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="mb-3 flex items-center gap-3">
