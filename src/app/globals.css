@@ -162,3 +162,53 @@ h3 {
     transform: scale(0.8);
   }
 }
+
+/* Recibo: entra como un ticket que sale de la impresora, y el sello cae encima */
+.recibo-entra {
+  animation: recibo-entra 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes recibo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scaleY(0.96);
+    transform-origin: top;
+  }
+}
+.recibo-sello {
+  animation: recibo-sello 0.5s 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes recibo-sello {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-24deg);
+  }
+  to {
+    transform: rotate(-10deg);
+  }
+}
+.recibo-barras > * {
+  animation: recibo-barra 0.9s ease-out both;
+  transform-origin: bottom;
+}
+.recibo-barras > *:nth-child(3n) {
+  animation-delay: 0.1s;
+}
+.recibo-barras > *:nth-child(3n + 1) {
+  animation-delay: 0.2s;
+}
+@keyframes recibo-barra {
+  from {
+    transform: scaleY(0.1);
+  }
+}
+/* Borde dentado de ticket */
+.recibo-dientes {
+  height: 14px;
+  background: radial-gradient(circle at 7px 0, transparent 6px, white 6.5px) 0 0 / 14px 14px repeat-x;
+}
+@media print {
+  .recibo-impreso {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
