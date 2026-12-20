@@ -5,10 +5,14 @@ import "@pollar/react/styles.css";
 import { POLLAR_KEY } from "@/lib/pollar";
 import { setPollarLogin, setSigner } from "@/lib/stellar/wallet";
 
+// La configuración vive fuera del componente: Pollar reconoce su cliente por esta referencia y,
+// si cambia en cada render, crea otro PollarClient que pelea por la misma sesión.
+const CLIENT_CONFIG = { apiKey: POLLAR_KEY, stellarNetwork: "testnet" } as const;
+
 /** Conecta la sesión de Pollar con la wallet que usa el resto de la app. */
 export default function PollarSession() {
   return (
-    <PollarProvider client={{ apiKey: POLLAR_KEY, stellarNetwork: "testnet" }}>
+    <PollarProvider client={CLIENT_CONFIG}>
       <Sync />
     </PollarProvider>
   );
