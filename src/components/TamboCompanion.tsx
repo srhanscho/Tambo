@@ -48,7 +48,9 @@ export function TamboCompanion() {
   // Sube un poco donde hay un botón fijo abajo, y baja donde no hay barra de pestañas.
   const pos = path.startsWith("/proyecto") ? "bottom-[168px]" : path.startsWith("/fundacion") ? "bottom-6" : "bottom-[100px]";
 
-  const lateral = path.startsWith("/fundacion") ? "lg:right-8 lg:bottom-8" : "lg:right-auto lg:bottom-[180px] lg:left-4 lg:w-48 lg:flex-col lg:items-center";
+  // En escritorio Tambó vive en la esquina inferior derecha del contenido, nunca sobre la barra lateral:
+  // en ventanas bajas la barra llega hasta el fondo y el globo tapaba "Perfil" y "Cambiar de vista".
+  const lateral = "lg:right-8 lg:bottom-8";
 
   function tap() {
     hit("alegre", 0, 0.8);
