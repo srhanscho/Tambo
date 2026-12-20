@@ -24,8 +24,21 @@ jobs:
         run: cargo fmt --check
       - name: Revisar con clippy
         run: cargo clippy --all-targets -- -D warnings
+      # soroban-sdk 30 solo acepta compilar el contrato con stellar-cli 30 o superior.
+      - name: Instalar stellar-cli
+        working-directory: .
+        env:
+          VERSION: 30.1.0
+          SHA256: 3b63e324c205273d06bced9a629b8b797b39bd160c75badfc261cebf0fcba67b
+        run: |
+          archivo="stellar-cli-$VERSION-x86_64-unknown-linux-gnu.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archivo" "https://github.com/stellar/stellar-cli/releases/download/v$VERSION/$archivo"
+          echo "$SHA256  $RUNNER_TEMP/$archivo" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/stellar"
+          tar -xzf "$RUNNER_TEMP/$archivo" -C "$RUNNER_TEMP/stellar"
+          echo "$RUNNER_TEMP/stellar" >> "$GITHUB_PATH"
       - name: Compilar wasm para testnet
-        run: cargo build --release --target wasm32v1-none
+        run: stellar contract build
 
   app:
     name: App Tambó
