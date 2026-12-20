@@ -75,7 +75,7 @@ export default function Admin() {
         <p className="mt-1 text-sm text-noche/60">Panel de {BRAND.foundation}</p>
         <nav className="mt-8 space-y-1">
           {MENU.map((m) => (
-            <button key={m.key} onClick={() => setSec(m.key)} className={`flex h-11 w-full items-center gap-3 rounded-2xl px-3 text-left font-semibold ${sec === m.key ? "bg-mango text-noche" : "text-noche/80 hover:bg-noche/5"}`}>
+            <button key={m.key} onClick={() => setSec(m.key)} className={`flex h-11 w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 text-left text-[15px] font-medium transition-colors ${sec === m.key ? "bg-[var(--color-fill)] font-semibold text-noche" : "text-noche/75 hover:bg-noche/5"}`}>
               <Icon name={m.icon} size={20} />
               <span className="flex-1">{m.label}</span>
               {!!badges[m.key] && <span className="rounded-full bg-coral px-2 text-sm text-white">{badges[m.key]}</span>}
@@ -92,12 +92,21 @@ export default function Admin() {
       <div className="flex-1 overflow-y-auto">
         <RoleSwitch current="fundacion" className="flex justify-around rounded-none md:hidden" />
         {/* menú compacto en pantallas pequeñas */}
-        <div className="flex gap-1 overflow-x-auto bg-noche p-2 md:hidden">
-          {MENU.map((m) => (
-            <button key={m.key} onClick={() => setSec(m.key)} className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-bold ${sec === m.key ? "bg-mango" : "text-crema"}`}>
-              {m.label}
-            </button>
-          ))}
+        {/* control segmentado al estilo iOS, con vidrio esmerilado al hacer scroll */}
+        <div className="glass sticky top-0 z-10 border-b border-[var(--color-separator)] px-3 py-2 md:hidden">
+          <div role="tablist" aria-label="Secciones del panel" className="flex gap-0.5 overflow-x-auto rounded-[10px] bg-[var(--color-fill)] p-0.5">
+            {MENU.map((m) => (
+              <button
+                key={m.key}
+                role="tab"
+                aria-selected={sec === m.key}
+                onClick={() => setSec(m.key)}
+                className={`min-h-9 shrink-0 cursor-pointer rounded-[8px] px-3 text-[13px] font-semibold transition-all duration-200 ${sec === m.key ? "bg-white text-noche shadow-[0_1px_3px_#18133726]" : "text-noche/70"}`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
         </div>
         <div className="hidden items-center gap-3 px-10 pt-5 text-sm md:flex">
           <span className="text-noche/50">{BRAND.name}</span>
@@ -113,7 +122,7 @@ export default function Admin() {
               <h1 className="h-screen-title">Panel de la fundación</h1>
               <p className="text-sm text-noche/60">{BRAND.foundation} · {d.projects.some((p) => p.simulated) ? "Ejemplo · " : ""}COP</p>
             </div>
-            <div className="flex items-center gap-3 rounded-2xl bg-noche px-5 py-3 text-crema">
+            <div className="flex items-center gap-3 rounded-[18px] bg-noche px-5 py-3 text-white shadow-[0_8px_24px_#18133733]">
               <Icon name="lock" />
               <div>
                 <p className="text-sm text-crema/70">Fondos en custodia</p>
