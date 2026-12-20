@@ -15,7 +15,7 @@ import { STELLAR } from "./stellar/config";
 /** Contrato Soroban del Sello Renova en testnet (está en el README). */
 export const SELLO_CONTRACT_ID =
   process.env.NEXT_PUBLIC_SELLO_CONTRACT_ID ||
-  "CBYKZJYODPGFE5ADH47YTL4TDVWP64EVGHD6CN6APFPJ465VP43HZ2IO";
+  "CC4BCIDWHJRKJD3NQWJIEIW6LLZRTKRGAT3FXV33DM2ZITUDJPBHPJN5";
 
 const RPC_URL = "https://soroban-testnet.stellar.org";
 

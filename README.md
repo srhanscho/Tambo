@@ -25,8 +25,9 @@ Tambó lleva a una organización comunitaria del Atlántico desde su fortalecimi
 
 ## Sello Renova en la cadena (Soroban)
 
-Contrato desplegado en **testnet**: `CBYKZJYODPGFE5ADH47YTL4TDVWP64EVGHD6CN6APFPJ465VP43HZ2IO` ([explorador](https://stellar.expert/explorer/testnet/contract/CBYKZJYODPGFE5ADH47YTL4TDVWP64EVGHD6CN6APFPJ465VP43HZ2IO))
+Contrato desplegado en **testnet**: `CC4BCIDWHJRKJD3NQWJIEIW6LLZRTKRGAT3FXV33DM2ZITUDJPBHPJN5` ([explorador](https://stellar.expert/explorer/testnet/contract/CC4BCIDWHJRKJD3NQWJIEIW6LLZRTKRGAT3FXV33DM2ZITUDJPBHPJN5))
 
+- Administra la cuenta de la fundación en testnet `GBPMX6HCCTSDVN3SC4IHFEESOF3GWUNH2MPK42L5M7LPEDPQQ6NWTY6Q`. Usa el mismo código (wasm `26df1d5c…b50a`) que el primer despliegue, `CBYKZJ…HZ2IO`. Ya emitió los sellos `rio_vivo` y `manglar_vivo`.
 - Funciones: `initialize(admin)`, `emitir(org_id)`, `revocar(org_id)` y `verificar(org_id) -> bool`. Solo la fundación puede emitir o revocar (`admin.require_auth()`).
 - Cada emisión o revocación publica un evento `SelloCambio` visible en el explorador.
 - Compilar y redesplegar: `bash scripts/deploy-sello.sh`. Pruebas: `cargo test` dentro de `contracts/sello-renova`.
