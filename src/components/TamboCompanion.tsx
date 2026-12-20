@@ -48,6 +48,8 @@ export function TamboCompanion() {
   // Sube un poco donde hay un botón fijo abajo, y baja donde no hay barra de pestañas.
   const pos = path.startsWith("/proyecto") ? "bottom-[168px]" : path.startsWith("/fundacion") ? "bottom-6" : "bottom-[100px]";
 
+  const lateral = path.startsWith("/fundacion") ? "lg:right-8 lg:bottom-8" : "lg:right-auto lg:bottom-[180px] lg:left-4 lg:w-48 lg:flex-col lg:items-center";
+
   function tap() {
     hit("alegre", 0, 0.8);
     hit("llamador", 0.12, 0.6);
@@ -56,7 +58,7 @@ export function TamboCompanion() {
   }
 
   return (
-    <div className={`pointer-events-none fixed right-4 ${pos} z-[60] flex items-end gap-2 print:hidden lg:right-8 lg:bottom-8`}>
+    <div className={`pointer-events-none fixed right-4 ${pos} z-[60] flex items-end gap-2 print:hidden ${lateral}`}>
       <p
         role="status"
         aria-live="polite"
@@ -69,10 +71,10 @@ export function TamboCompanion() {
         onClick={tap}
         aria-label={open ? "Ocultar consejo de Tambó" : "Ver consejo de Tambó"}
         aria-expanded={open}
-        className="pointer-events-auto grid h-[72px] w-[72px] shrink-0 cursor-pointer place-items-center rounded-full bg-white shadow-[0_8px_24px_#18133726] ring-1 ring-[var(--color-separator)] transition-transform active:scale-90"
+        className="pointer-events-auto grid h-14 w-14 shrink-0 cursor-pointer place-items-center rounded-full bg-white lg:h-[72px] lg:w-[72px] shadow-[0_8px_24px_#18133726] ring-1 ring-[var(--color-separator)] transition-transform active:scale-90"
       >
         <span key={bounce} className="tambo-bob block">
-          <Mascota pose={tip.pose} size={60} />
+          <Mascota pose={tip.pose} size={60} className="h-12 w-12 lg:h-[60px] lg:w-[60px]" />
         </span>
       </button>
     </div>

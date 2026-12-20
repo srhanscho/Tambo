@@ -16,7 +16,7 @@ export default function Causas() {
     return `${p.title} ${org?.name} ${org?.municipio}`.toLowerCase().includes(q.toLowerCase());
   });
   return (
-    <div className="space-y-4">
+    <div className="vista-amplia space-y-4">
       <h1 className="h-screen-title">Causas</h1>
       <input className="input" placeholder="Busca por causa, organización o municipio" value={q} onChange={(e) => setQ(e.target.value)} />
       <Link href="/mapa" className="flex h-11 items-center gap-1.5 text-sm font-bold">
@@ -29,7 +29,7 @@ export default function Causas() {
           <p className="text-[15px] text-noche/60">Prueba con el municipio o con otra palabra.</p>
         </div>
       )}
-      <ul className="space-y-3">
+      <ul className="grid gap-3 lg:grid-cols-2 lg:gap-5">
         {list.map((p) => {
           const org = d.orgs.find((o) => o.slug === p.orgSlug);
           const t = projectTotals(d, p.id);

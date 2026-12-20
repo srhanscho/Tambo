@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full bg-[#efe9dc] font-sans">
         <a href="#contenido" className="skip-link">Saltar al contenido</a>
         <div className="relative mx-auto min-h-screen max-w-[480px] bg-crema pb-[110px] shadow-[0_0_60px_#1813370f] lg:max-w-none lg:pb-0 lg:has-[~nav]:pl-56">
-          <main id="contenido" tabIndex={-1} className="px-6 pt-6 outline-none lg:mx-auto lg:max-w-2xl lg:py-8 lg:has-[.vista-amplia]:max-w-6xl lg:has-[.paso-aporte]:grid lg:has-[.paso-aporte]:min-h-screen lg:has-[.paso-aporte]:place-items-center">
+          <main id="contenido" tabIndex={-1} className="px-6 pt-6 outline-none lg:mx-auto lg:max-w-3xl lg:py-8 lg:has-[.vista-amplia]:max-w-[1360px] lg:has-[.vista-amplia]:px-10 lg:has-[.paso-aporte]:grid lg:has-[.paso-aporte]:min-h-screen lg:has-[.paso-aporte]:place-items-center">
             <Hydrated>{children}</Hydrated>
           </main>
         </div>

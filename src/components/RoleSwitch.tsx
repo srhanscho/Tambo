@@ -4,15 +4,15 @@ import { Icon } from "./Icon";
 import { chooseRole, ROLE_INFO, ROLES, type Role } from "@/lib/role";
 
 /** Tarjetas para elegir la vista, en la bienvenida y en Perfil. */
-export function RoleCards({ current }: { current?: Role }) {
+export function RoleCards({ current, className = "space-y-3" }: { current?: Role; className?: string }) {
   return (
-    <ul className="space-y-3 text-left">
+    <ul className={`text-left ${className}`}>
       {ROLES.map((r) => {
         const { label, desc, home, icon } = ROLE_INFO[r];
         const on = r === current;
         return (
           <li key={r}>
-            <Link href={home} onClick={() => chooseRole(r)} aria-current={on ? "true" : undefined} className={`soft-card flex items-center gap-3 border-2 p-4 ${on ? "border-mango" : "border-transparent"}`}>
+            <Link href={home} onClick={() => chooseRole(r)} aria-current={on ? "true" : undefined} className={`soft-card flex h-full items-center gap-3 border-2 p-4 ${on ? "border-mango" : "border-transparent"}`}>
               <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${on ? "bg-mango" : "bg-caribe/30"}`}>
                 <Icon name={icon} />
               </span>

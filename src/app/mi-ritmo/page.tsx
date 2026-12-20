@@ -22,8 +22,15 @@ export default function MiRitmo() {
   const router = useRouter();
   const dons = [...d.donations].sort((a, b) => b.at.localeCompare(a.at));
   const ejemplo = dons.some((x) => x.simulated);
+  const total = (list: typeof dons) => cop(usdToCop(list.reduce((sum, x) => sum + x.amountUsd, 0)));
+  const documentados = dons.filter((x) => estado(d.projects.find((p) => p.id === x.projectId)).label === "Uso documentado");
+  const resumen: { label: string; value: string | number; icon: IconName; bg: string }[] = [
+    { label: "Total aportado", value: total(dons), icon: "heart", bg: "bg-mango" },
+    { label: "Número de aportes", value: dons.length, icon: "beat", bg: "bg-caribe" },
+    { label: "Con uso documentado", value: total(documentados), icon: "file", bg: "bg-coral" },
+  ];
   return (
-    <div>
+    <div className="vista-amplia">
       <div className="flex items-center justify-between">
         <h1 className="h-screen-title">Mi ritmo</h1>
         <CircleButton icon="bell" label="Novedades" onClick={() => router.push("/novedades")} />
@@ -37,7 +44,46 @@ export default function MiRitmo() {
           Aún no tienes aportes. <Link className="font-bold underline" href="/causas">Explora causas</Link>
         </p>
       ) : (
-        <div className="relative mt-5 pl-8 before:absolute before:top-[18px] before:bottom-16 before:left-2 before:w-[3px] before:bg-noche">
+        <>
+        <dl className="mt-5 hidden grid-cols-3 gap-5 lg:grid">
+          {resumen.map((r) => (
+            <div key={r.label} className="soft-card p-5">
+              <dt className="flex items-center justify-between text-sm">
+                {r.label}
+                <span className={`grid h-10 w-10 place-items-center rounded-full ${r.bg}`}><Icon name={r.icon} /></span>
+              </dt>
+              <dd className="font-display text-3xl font-bold">{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="soft-card mt-6 hidden lg:block">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-noche/5 text-noche/70">
+              <tr>
+                {["Proyecto", "Ritmo", "Fecha", "Aporte", "Estado", "Recibo"].map((h) => <th key={h} scope="col" className="px-5 py-3 font-medium">{h}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {dons.map((x, i) => {
+                const p = d.projects.find((y) => y.id === x.projectId);
+                const e = estado(p);
+                return (
+                  <tr key={x.id} className="border-t border-noche/10">
+                    <th scope="row" className="px-5 py-4 text-left font-bold">{p?.title ?? "Causa"}</th>
+                    <td className="w-48 px-5"><RitmoBars hash={x.txHash} height={30} mode="acento" seed={i} count={28} /></td>
+                    <td className="px-5 whitespace-nowrap">{new Date(x.at).toLocaleDateString("es-CO", { day: "2-digit", month: "short" })}</td>
+                    <td className="px-5 font-bold whitespace-nowrap">{cop(usdToCop(x.amountUsd))}</td>
+                    <td className="px-5 whitespace-nowrap"><Pill icon={e.icon} tone={e.tone}>{e.label}</Pill></td>
+                    <td className="px-5">
+                      <Link href={`/ritmo/${x.txHash}`} className="flex items-center gap-1 font-bold" aria-label={`Ver recibo de ${p?.title ?? "la causa"}`}>Ver <Icon name="right" size={16} /></Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <div className="relative mt-5 pl-8 lg:hidden before:absolute before:top-[18px] before:bottom-16 before:left-2 before:w-[3px] before:bg-noche">
           {dons.map((x, i) => {
             const p = d.projects.find((y) => y.id === x.projectId);
             const e = estado(p);
@@ -71,6 +117,7 @@ export default function MiRitmo() {
             );
           })}
         </div>
+        </>
       )}
     </div>
   );
