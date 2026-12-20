@@ -20,11 +20,12 @@ export function Drum({
   pulse?: number; // cambia para disparar la animación de golpe
   label?: string;
 }) {
-  const [bump, setBump] = useState(false);
+  // El golpe dura mientras el último pulso no se haya apagado; el estado solo cambia desde el temporizador.
+  const [settled, setSettled] = useState(0);
+  const bump = pulse !== 0 && pulse !== settled;
   useEffect(() => {
     if (!pulse) return;
-    setBump(true);
-    const t = setTimeout(() => setBump(false), 220);
+    const t = setTimeout(() => setSettled(pulse), 220);
     return () => clearTimeout(t);
   }, [pulse]);
 
