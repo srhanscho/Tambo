@@ -12,7 +12,7 @@ import type { GetEscrowsFromIndexerResponse } from "@trustless-work/escrow/types
 
 export type Mode = { real: boolean; configured: boolean; address: string; reason?: string };
 
-export const FALTA_WALLET = "Conecta tu wallet en Perfil para firmar en Stellar Testnet.";
+export const FALTA_WALLET = "Entra con tu correo o con Google en Perfil para firmar en Stellar Testnet.";
 export const FALTA_API_KEY = "Falta TRUSTLESS_WORK_API_KEY en el servidor: el escrow corre en modo de prueba.";
 export const CAUSA_DE_EJEMPLO = "Esta causa es de ejemplo: no tiene contrato en Stellar.";
 

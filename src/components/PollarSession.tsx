@@ -19,7 +19,7 @@ export default function PollarSession() {
 }
 
 function Sync() {
-  const { wallets, getClient, logout, openLoginModal, configStatus } = usePollar();
+  const { wallets, getClient, logout, openLoginModal, configStatus, isAuthenticated, hasWallet, createWallet } = usePollar();
   // Las wallets passkey (smart) firman por otro camino y no sirven para los XDR de Trustless Work.
   const address = wallets.find((w) => (!w.chain || w.chain === "STELLAR") && w.custody !== "smart")?.address;
 
@@ -29,6 +29,13 @@ function Sync() {
     setPollarLogin(openLoginModal);
     return () => setPollarLogin(null);
   }, [configStatus, openLoginModal]);
+
+  // Si el panel de Pollar crea las wallets "a pedido", la pedimos apenas la persona entra:
+  // quien dona no tiene por qué saber qué es una wallet.
+  useEffect(() => {
+    if (!isAuthenticated || hasWallet) return;
+    createWallet().catch((e: Error) => console.warn("Pollar no creó la wallet:", e.message));
+  }, [isAuthenticated, hasWallet, createWallet]);
 
   useEffect(() => {
     if (!address) return;

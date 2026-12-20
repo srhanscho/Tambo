@@ -13,6 +13,7 @@ import { db, projectTotals, useDB } from "@/lib/store";
 import { cop, copToUsd, usd, usdToCop } from "@/lib/format";
 import { fundEscrow } from "@/lib/escrow";
 import { roleStore } from "@/lib/role";
+import { usePollarLogin, useWallet } from "@/lib/stellar/wallet";
 import { donationHit, play, CANCION } from "@/lib/audio/drums";
 
 type Step = "ver" | "aportar" | "pendiente" | "confirmado" | "error";
@@ -35,6 +36,8 @@ export default function ProjectPage() {
   const [lastHash, setLastHash] = useState("");
   const [prueba, setPrueba] = useState(false);
   const [copied, setCopied] = useState(false);
+  const address = useWallet();
+  const pollarLogin = usePollarLogin();
 
   if (!p) return <p>No encontramos esta causa. <Link className="underline" href="/causas">Ver causas</Link></p>;
   const org = d.orgs.find((o) => o.slug === p.orgSlug);
@@ -290,9 +293,22 @@ export default function ProjectPage() {
             <p className="mt-4 flex items-center gap-2 text-sm">
               <Icon name="seal" size={25} /> {real ? "Firmas en Stellar Testnet. Tu aporte queda en custodia y se libera al aprobar cada hito." : "Causa de ejemplo: este aporte es de prueba y no mueve fondos en Stellar."}
             </p>
-            <button className="btn-primary mt-6 w-full border-0 shadow-none" onClick={confirmar}>
-              Confirmar aporte <Icon name="lock" />
-            </button>
+            {real && !address ? (
+              // Sin cuenta no hay quién firme: se entra con correo o Google aquí mismo, sin pasar por Perfil.
+              pollarLogin ? (
+                <button className="btn-primary mt-6 w-full border-0 shadow-none" onClick={pollarLogin}>
+                  Entrar con correo o Google para aportar
+                </button>
+              ) : (
+                <Link href="/perfil" className="btn-primary mt-6 w-full border-0 shadow-none">
+                  Entrar en Perfil para aportar
+                </Link>
+              )
+            ) : (
+              <button className="btn-primary mt-6 w-full border-0 shadow-none" onClick={confirmar}>
+                Confirmar aporte <Icon name="lock" />
+              </button>
+            )}
           </div>
         </div>
       )}

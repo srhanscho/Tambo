@@ -35,31 +35,44 @@ export default function Perfil() {
           <Mascota pose="abraza" size={84} />
         </span>
         <p className="font-display text-[22px] font-bold">{address ? "Tu cuenta en Stellar" : "Hola, aquí Tambó"}</p>
-        <p className="text-[15px] text-[var(--color-label2)]">{address ? shortHash(address, 6) : "Conecta una wallet para aportar de verdad"}</p>
+        <p className="text-[15px] text-[var(--color-label2)]">{address ? shortHash(address, 6) : "Entra con tu correo o con Google para aportar de verdad"}</p>
       </div>
       <ModeBadge />
-      <div className="soft-card flex items-center gap-3 p-4">
-        <span className="grid h-11 w-11 place-items-center rounded-full bg-mango">
-          <Icon name="wallet" />
-        </span>
-        <div className="flex-1">
-          <b>Wallet Stellar</b>
-          <p className="text-sm">{address ? shortHash(address, 6) : "Varial (antes Freighter) en Testnet"}</p>
-          {err && <p className="text-sm text-coral">{err}</p>}
-        </div>
-        {address ? (
-          <button className="text-sm font-bold underline" onClick={disconnectWallet}>Salir</button>
-        ) : (
-          <button className="text-sm font-bold underline" onClick={() => connectWallet().then(() => setErr("")).catch((e: Error) => setErr(e.message))}>
-            Conectar
-          </button>
-        )}
-      </div>
       {!address && pollarLogin && (
         <div className="soft-card space-y-3 p-4">
-          <p className="text-sm">¿No tienes wallet? Entra con tu correo o con Google y Pollar te crea una en Stellar Testnet.</p>
+          <p className="text-sm">Entra con tu correo o con Google y te creamos una cuenta en Stellar Testnet. No necesitas instalar nada ni saber de cripto.</p>
           <button className="btn-primary w-full" onClick={pollarLogin}>Entrar con correo o Google</button>
         </div>
+      )}
+      {address ? (
+        <div className="soft-card flex items-center gap-3 p-4">
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-mango">
+            <Icon name="wallet" />
+          </span>
+          <div className="flex-1">
+            <b>Tu cuenta en Stellar</b>
+            <p className="text-sm">{shortHash(address, 6)}</p>
+          </div>
+          <button className="text-sm font-bold underline" onClick={disconnectWallet}>Salir</button>
+        </div>
+      ) : (
+        // Para quien ya usa cripto: su propia wallet de navegador, escondida para no confundir a los demás.
+        <details className="soft-card p-4" open={!pollarLogin}>
+          <summary className="cursor-pointer text-sm font-bold">Opción avanzada: usar mi propia wallet</summary>
+          <div className="mt-3 flex items-center gap-3">
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-mango">
+              <Icon name="wallet" />
+            </span>
+            <div className="flex-1">
+              <b>Wallet de navegador</b>
+              <p className="text-sm">Varial (antes Freighter) en Testnet</p>
+              {err && <p className="text-sm text-coral">{err}</p>}
+            </div>
+            <button className="text-sm font-bold underline" onClick={() => connectWallet().then(() => setErr("")).catch((e: Error) => setErr(e.message))}>
+              Conectar
+            </button>
+          </div>
+        </details>
       )}
       <section className="space-y-3">
         <h2 className="font-display text-xl font-bold">Cambiar de vista</h2>

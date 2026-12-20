@@ -36,7 +36,7 @@ function CuentaReceptora() {
     <div className="card space-y-2 text-sm">
       <p className="font-bold">Cuenta que recibe los fondos</p>
       <p>{org.wallet ? <span className="font-mono">{shortHash(org.wallet, 6)}</span> : "Todavía no registras una. Sin ella no se puede abrir un escrow real."}</p>
-      {!address && <Link href="/perfil" className="btn-ghost">Conectar wallet en Perfil</Link>}
+      {!address && <Link href="/perfil" className="btn-ghost">Entrar con correo o Google en Perfil</Link>}
       {address && address !== org.wallet && (
         <button className="btn-ghost" onClick={() => db.upsertOrg({ ...org, wallet: address })}>Usar {shortHash(address, 6)}</button>
       )}

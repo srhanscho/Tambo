@@ -14,7 +14,7 @@ const TIPS: { match: (p: string) => boolean; tip: Tip }[] = [
   { match: (p) => p.startsWith("/mi-ritmo"), tip: { pose: "baila", text: "Cada aporte tiene su propio ritmo. ¡Dale play y escúchalo!" } },
   { match: (p) => p.startsWith("/ritmo") || p.startsWith("/recibo"), tip: { pose: "celebra", text: "¡Eso es! Guarda tu recibo o compártelo con tu gente." } },
   { match: (p) => p.startsWith("/novedades"), tip: { pose: "lee", text: "Aquí te cuento cuando una causa libera una etapa." } },
-  { match: (p) => p.startsWith("/perfil"), tip: { pose: "abraza", text: "Conecta tu wallet para que tus aportes vayan de verdad a la red." } },
+  { match: (p) => p.startsWith("/perfil"), tip: { pose: "abraza", text: "Entra con tu correo o con Google y tus aportes irán de verdad a la red." } },
   { match: (p) => p === "/organizacion", tip: { pose: "lee", text: "Termina los tres módulos y la fundación te entrega el Sello." } },
   { match: (p) => p.startsWith("/organizacion/campana"), tip: { pose: "ahorra", text: "Divide la meta en etapas claras. Yo te ayudo a armarlas." } },
   { match: (p) => p.startsWith("/organizacion/evidencias"), tip: { pose: "riega", text: "Sube la factura o la foto. En la cadena solo queda su huella." } },
