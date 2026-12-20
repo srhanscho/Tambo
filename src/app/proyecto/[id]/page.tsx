@@ -15,6 +15,8 @@ import { fundEscrow } from "@/lib/escrow";
 import { roleStore } from "@/lib/role";
 import { usePollarLogin, useWallet } from "@/lib/stellar/wallet";
 import { donationHit, play, CANCION } from "@/lib/audio/drums";
+import { Ilustracion } from "@/components/Ilustracion";
+import { portadaDe } from "@/lib/ilustraciones";
 
 type Step = "ver" | "aportar" | "pendiente" | "confirmado" | "error";
 const PRESETS_COP = [10_000, 25_000, 50_000];
@@ -158,8 +160,9 @@ export default function ProjectPage() {
   return (
     <div className="vista-amplia lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(21rem,38%)] lg:grid-rows-[auto_1fr] lg:gap-x-8">
       <div className="contents lg:block">
-        <div className="art-hero relative -mx-6 -mt-6 mb-4 h-[194px] px-6 pt-4 lg:mx-0 lg:mt-0 lg:rounded-3xl" role="img" aria-label="Tambores, maracas y el puente Pumarejo">
-          <div className="flex justify-between">
+        <div className="relative -mx-6 -mt-6 mb-4 h-[220px] overflow-hidden px-6 pt-4 lg:mx-0 lg:mt-0 lg:h-[300px] lg:rounded-3xl">
+          <Ilustracion nombre={portadaDe(p)} prioridad sizes="(min-width: 1024px) 60vw, 100vw" />
+          <div className="relative flex justify-between">
             <CircleButton icon="back" label="Volver" onClick={() => router.back()} />
             <CircleButton icon="share" label="Compartir" onClick={() => compartir(location.href)} />
           </div>

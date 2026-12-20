@@ -3,9 +3,10 @@ import { Mascota } from "@/components/Mascota";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon, Pill } from "@/components/Icon";
-import { DrumHitos } from "@/components/DrumHitos";
 import { isPublic, projectTotals, useDB } from "@/lib/store";
 import { cop, usdToCop } from "@/lib/format";
+import { Ilustracion } from "@/components/Ilustracion";
+import { portadaDe } from "@/lib/ilustraciones";
 
 /** Causas: todas las campañas publicadas, con búsqueda por nombre o municipio. */
 export default function Causas() {
@@ -37,7 +38,9 @@ export default function Causas() {
           return (
             <li key={p.id}>
               <Link href={`/proyecto/${p.id}`} className="soft-card flex items-center gap-3 p-3">
-                <DrumHitos milestones={p.milestones} size={72} />
+                <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[16px]">
+                  <Ilustracion nombre={portadaDe(p)} decorativa sizes="96px" />
+                </div>
                 <div className="min-w-0 flex-1 space-y-1">
                   <h2 className="font-display leading-5 font-bold">{p.title}</h2>
                   <p className="text-sm text-[#524e67]">

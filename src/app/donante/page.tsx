@@ -9,6 +9,8 @@ import { MapaAtlantico } from "@/components/MapaAtlantico";
 import { BRAND } from "@/config/brand";
 import { isPublic, projectTotals, useDB } from "@/lib/store";
 import { cop } from "@/lib/format";
+import { Ilustracion } from "@/components/Ilustracion";
+import { portadaDe } from "@/lib/ilustraciones";
 
 const CHIP: { icon: IconName; bg: string }[] = [
   { icon: "leaf", bg: "bg-caribe" },
@@ -51,7 +53,9 @@ export default function Inicio() {
 
         {featured && (
           <Link href={`/proyecto/${featured.id}`} className="soft-card block">
-            <div className="art-hero h-28" role="img" aria-label="Tambores, maracas y el puente Pumarejo" />
+            <div className="relative h-36">
+              <Ilustracion nombre={portadaDe(featured)} prioridad sizes="(min-width: 1024px) 40vw, 100vw" />
+            </div>
             <div className="p-4">
               <h2 className="font-display text-xl leading-[25px] font-bold tracking-tight">{featured.title}</h2>
               <div className="mt-2 flex justify-between text-sm">

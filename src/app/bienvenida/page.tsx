@@ -31,7 +31,7 @@ export default function Bienvenida() {
       {/* Escritorio: logo, hero ancho y las tres vistas en fila */}
       <div className="hidden min-h-[calc(100vh-64px)] flex-col justify-center gap-8 lg:flex">
         <Image src="/logo.svg" alt={BRAND.name} width={168} height={44} priority />
-        <Hero className="h-[min(48vh,440px)] min-h-[340px]">
+        <Hero className="h-[min(48vh,440px)] min-h-[340px]" ilustracion="carnaval">
           <h1 className="font-display text-[44px] leading-[50px] font-bold tracking-[-1px] xl:text-[52px] xl:leading-[58px]">Conoce los proyectos de tu comunidad</h1>
           <p className="text-lg">{BRAND.slogan}.</p>
         </Hero>
