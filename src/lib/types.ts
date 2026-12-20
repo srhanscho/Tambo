@@ -77,6 +77,10 @@ export type Donation = {
   projectId: string;
   amountUsd: number;
   napaUsd: number;
+  // Lo que la persona eligió en pesos y la tasa usada para convertirlo, para que el recibo cuadre siempre.
+  amountCop?: number;
+  napaCop?: number;
+  copPerUsd?: number;
   txHash: string;
   at: string;
   simulated: boolean;

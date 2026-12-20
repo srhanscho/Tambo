@@ -57,7 +57,7 @@ export default function ProjectPage() {
     try {
       const amountUsd = copToUsd(amountCop);
       const r = await fundEscrow(p!, amountUsd);
-      db.addDonation({ id: crypto.randomUUID(), projectId: p!.id, amountUsd, napaUsd: copToUsd(napaCop), txHash: r.txHash, at: new Date().toISOString(), simulated: r.simulated });
+      db.addDonation({ id: crypto.randomUUID(), projectId: p!.id, amountUsd, napaUsd: copToUsd(napaCop), amountCop, napaCop, copPerUsd: BRAND.copPerUsd, txHash: r.txHash, at: new Date().toISOString(), simulated: r.simulated });
       setLastHash(r.txHash);
       setPrueba(r.simulated);
       donationHit(amountUsd);
