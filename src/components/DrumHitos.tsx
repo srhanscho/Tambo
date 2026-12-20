@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Milestone, MilestoneStatus } from "@/lib/types";
 import { COLORS } from "@/config/brand";
 
@@ -9,31 +10,38 @@ const RING: Record<MilestoneStatus, string> = {
 };
 
 /**
- * El tambor visto desde arriba: cada anillo del parche es un hito.
+ * El tambor ilustrado de Tambó rodeado por un anillo de progreso: cada tramo del anillo es un hito.
  * Coral = bloqueado, Mango = en revisión, Caribe = liberado.
  */
 export function DrumHitos({ milestones, size = 128 }: { milestones: Milestone[]; size?: number }) {
-  const rings = milestones.slice(0, 3);
-  const radii = [50, 36, 22];
-  const allDone = milestones.every((m) => m.status === "liberado");
+  const liberados = milestones.filter((m) => m.status === "liberado").length;
+  const total = Math.max(1, milestones.length);
+  const r = 46;
+  const C = 2 * Math.PI * r;
+  const hueco = milestones.length > 1 ? 4 : 0;
+  const tramo = C / total;
   return (
-    <svg width={size} height={(size * 136) / 128} viewBox="0 0 128 136" role="img" aria-label={`Progreso por hitos: ${milestones.filter((m) => m.status === "liberado").length} de ${milestones.length} liberados`}>
-      <g stroke={COLORS.noche} strokeWidth={2.6}>
-        <path fill={COLORS.mango} d="M7 60L19 109Q63 138 109 109L121 60Z" />
-        <path fill="none" d="M11 76L32 112L43 83L63 121L84 84L97 111L117 74" />
-        <ellipse cx={64} cy={58} rx={58} ry={49} fill={COLORS.crema} />
-      </g>
-      <g transform="translate(64 58) scale(1 .84)" fill="none" strokeWidth={10}>
-        {rings.map((m, i) => (
-          <circle key={i} r={radii[i]} stroke={RING[m.status]} strokeDasharray={m.status === "en_revision" ? "7 3" : undefined} />
+    <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`Progreso por hitos: ${liberados} de ${milestones.length} liberados`}>
+      <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden="true">
+        <circle cx={50} cy={50} r={r} fill="none" stroke="currentColor" strokeOpacity={0.08} strokeWidth={6} />
+        {milestones.map((m, i) => (
+          <circle
+            key={i}
+            cx={50}
+            cy={50}
+            r={r}
+            fill="none"
+            stroke={RING[m.status]}
+            strokeWidth={6}
+            strokeLinecap="round"
+            strokeDasharray={`${Math.max(0, tramo - hueco)} ${C}`}
+            strokeDashoffset={-i * tramo}
+            opacity={m.status === "pendiente" ? 0.55 : 1}
+          />
         ))}
-      </g>
-      {allDone ? (
-        <path d="M56 58L62 64L73 52" fill="none" stroke={COLORS.noche} strokeWidth={4} strokeLinecap="round" />
-      ) : (
-        <circle cx={64} cy={58} r={5} fill={COLORS.noche} />
-      )}
-    </svg>
+      </svg>
+      <Image src="/ilus/tambor-anillos.webp" alt="" width={size} height={size} className="absolute inset-[13%] h-[74%] w-[74%] object-contain drop-shadow-[0_4px_10px_#18133722]" />
+    </div>
   );
 }
 
