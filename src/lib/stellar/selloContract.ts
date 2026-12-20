@@ -1,7 +1,8 @@
 "use client";
-import { Account, BASE_FEE, Contract, Keypair, TransactionBuilder, nativeToScVal, rpc, scValToNative } from "@stellar/stellar-sdk";
+import { Account, BASE_FEE, Contract, Keypair, TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { STELLAR } from "./config";
 import { signXdr } from "./wallet";
+import { shortHash } from "../format";
 
 // Cliente del contrato Sello Renova (contracts/sello-renova, en Soroban).
 // Funciones: emitir(org_id), revocar(org_id) y verificar(org_id) -> bool.
@@ -27,9 +28,26 @@ export async function verificarEnContrato(slug: string): Promise<boolean> {
   return Boolean(sim.result && scValToNative(sim.result.retval));
 }
 
+/** Cuenta administradora (la fundación), leída del propio contrato. */
+export async function adminDelContrato(): Promise<string | null> {
+  const entry = await server().getContractData(STELLAR.selloContract, xdr.ScVal.scvLedgerKeyContractInstance());
+  if (entry.val.type !== "contractData") return null;
+  const instancia = entry.val.contractData.val;
+  if (instancia.type !== "scvContractInstance") return null;
+  for (const { key, val } of instancia.instance.storage ?? []) {
+    const nombre: unknown = scValToNative(key);
+    if (Array.isArray(nombre) && nombre[0] === "Admin") return String(scValToNative(val));
+  }
+  return null;
+}
+
 /** Emitir o revocar: la firma la pone la wallet de la fundación (admin del contrato). */
 async function invocar(fn: "emitir" | "revocar", slug: string, admin: string): Promise<string> {
   const s = server();
+  // La simulación no detecta una firma ajena: la transacción se enviaría y fallaría en la cadena.
+  const dueno = await adminDelContrato();
+  if (dueno && dueno !== admin)
+    throw new Error(`Solo la cuenta de la fundación (${shortHash(dueno, 4)}) puede ${fn} sellos. Conectaste ${shortHash(admin, 4)}.`);
   const account = await s.getAccount(admin);
   const tx = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: STELLAR.passphrase })
     .addOperation(call(fn, slug))

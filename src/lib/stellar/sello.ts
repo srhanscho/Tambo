@@ -60,6 +60,7 @@ export type SelloCheck = { ok: boolean; onChainValue?: string; reason?: string }
 
 export async function verificarSello(s: Sello): Promise<SelloCheck> {
   if (s.simulated || !s.issuer) return { ok: false, reason: "Sello emitido en modo demo (sin firma en la cadena)." };
+  if (s.contractId) return { ok: false, reason: "No pudimos consultar el contrato del Sello. Inténtalo de nuevo." };
   try {
     const res = await fetch(`${STELLAR.horizon}/accounts/${s.issuer}`);
     if (!res.ok) return { ok: false, reason: "No encontramos la cuenta de la fundación en testnet." };
