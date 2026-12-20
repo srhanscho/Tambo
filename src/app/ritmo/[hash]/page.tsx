@@ -55,7 +55,7 @@ export default function RitmoPage() {
               {playing ? "■ Parar" : "▶ Escuchar"}
             </button>
             <button
-              className="btn-ghost"
+              className="btn bg-crema/15 text-crema ring-1 ring-crema/40 transition-colors hover:bg-crema/25"
               onClick={() => {
                 navigator.clipboard.writeText(window.location.href);
                 setCopied(true);

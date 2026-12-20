@@ -21,6 +21,10 @@ export type Pattern = {
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let noise: AudioBuffer | null = null;
+// Salida de los golpes: el master, o el bus de la reproducción que se está programando.
+let out: AudioNode | null = null;
+// Cada reproducción va a su propio bus para poder callarla aunque sus notas ya estén programadas.
+const buses = new Set<GainNode>();
 
 function audio() {
   if (typeof window === "undefined") return null;
@@ -48,7 +52,7 @@ function membrane(t: number, f0: number, f1: number, decay: number, gain: number
   osc.frequency.exponentialRampToValueAtTime(f1, t + decay * 0.6);
   g.gain.setValueAtTime(gain, t);
   g.gain.exponentialRampToValueAtTime(0.001, t + decay);
-  osc.connect(g).connect(master!);
+  osc.connect(g).connect((out ?? master)!);
   osc.start(t);
   osc.stop(t + decay + 0.05);
   if (noiseAmt > 0) {
@@ -60,7 +64,7 @@ function membrane(t: number, f0: number, f1: number, decay: number, gain: number
     const ng = c.createGain();
     ng.gain.setValueAtTime(gain * noiseAmt, t);
     ng.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-    n.connect(bp).connect(ng).connect(master!);
+    n.connect(bp).connect(ng).connect((out ?? master)!);
     n.start(t);
     n.stop(t + 0.1);
   }
@@ -77,7 +81,7 @@ function shaker(t: number, gain: number) {
   g.gain.setValueAtTime(0.0001, t);
   g.gain.linearRampToValueAtTime(gain, t + 0.01);
   g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
-  n.connect(hp).connect(g).connect(master!);
+  n.connect(hp).connect(g).connect((out ?? master)!);
   n.start(t);
   n.stop(t + 0.1);
 }
@@ -102,7 +106,7 @@ function gaita(t: number, degree: number, dur: number) {
   g.gain.linearRampToValueAtTime(0.16, t + 0.03);
   g.gain.setValueAtTime(0.14, t + dur * 0.8);
   g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  osc.connect(lp).connect(g).connect(master!);
+  osc.connect(lp).connect(g).connect((out ?? master)!);
   osc.start(t);
   vib.start(t);
   osc.stop(t + dur + 0.05);
@@ -136,6 +140,13 @@ export function donationHit(amountUsd = 25) {
 let stopFlag = 0;
 export function stopAll() {
   stopFlag++;
+  if (!ctx) return;
+  // Web Audio ya tiene programadas las notas que faltan: se apaga y se suelta el bus de cada reproducción.
+  for (const bus of buses) {
+    bus.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+    setTimeout(() => bus.disconnect(), 150);
+  }
+  buses.clear();
 }
 
 /** Reproduce un patrón. onStep se llama en cada semicorchea (para animar). */
@@ -146,6 +157,10 @@ export function play(p: Pattern, onStep?: (step: number) => void): Promise<void>
   const stepDur = 60 / p.bpm / 4;
   const total = p.steps * p.bars;
   const t0 = 0.05;
+  const bus = c.createGain();
+  bus.connect(master!);
+  buses.add(bus);
+  out = bus;
   for (let i = 0; i < total; i++) {
     const s = i % p.steps;
     const when = t0 + i * stepDur;
@@ -153,6 +168,10 @@ export function play(p: Pattern, onStep?: (step: number) => void): Promise<void>
     const deg = p.melody?.[i % p.melody.length];
     if (deg !== null && deg !== undefined) gaita(c.currentTime + when, deg, stepDur * 1.9);
   }
+  out = null;
+  setTimeout(() => {
+    if (buses.delete(bus)) bus.disconnect();
+  }, (t0 + total * stepDur + 1) * 1000);
   return new Promise((resolve) => {
     let i = 0;
     const start = performance.now() + t0 * 1000;
