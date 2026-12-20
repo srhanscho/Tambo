@@ -8,15 +8,27 @@
   --color-coral: #ff5a5f;
   --color-caribe: #00c7bc;
   --color-fucsia: #eb087c;
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-poppins);
+  /* Estilo Apple: San Francisco en dispositivos Apple, Inter como respaldo en el resto. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+  /* Grises de sistema sobre la paleta de marca */
+  --color-label2: #3c3c4399;
+  --color-fill: #78788014;
+  --color-separator: #3c3c4329;
 }
 
 body {
   background: var(--color-crema);
   color: var(--color-noche);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 24px;
+  letter-spacing: -0.01em;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
 }
 
 /* franja de acento: degradado Coral a Fucsia, solo en piezas sin texto */
@@ -33,40 +45,43 @@ body {
 }
 
 @utility card {
-  @apply rounded-3xl bg-white p-5 shadow-[0_6px_20px_#1813370c,0_1px_3px_#18133708];
+  @apply rounded-[22px] bg-white p-5 shadow-[0_1px_2px_#18133708,0_8px_24px_#1813370a] ring-1 ring-[#18133708];
 }
-/* Botones: 52 px de alto, radio 26 px, Inter 700 16/20 */
+/* Botones al estilo iOS: rellenos, sin borde, 50 px de alto, respuesta al tocar sin mover el diseño */
 @utility btn {
-  @apply inline-flex h-[52px] items-center justify-center gap-2 rounded-[26px] border-2 border-noche px-6 text-base leading-5 font-bold transition active:translate-y-[2px] disabled:opacity-50;
+  @apply inline-flex h-[50px] cursor-pointer items-center justify-center gap-2 rounded-[14px] px-6 text-[17px] leading-5 font-semibold transition-[transform,opacity,background-color] duration-150 ease-out select-none active:scale-[0.97] active:opacity-80 disabled:cursor-not-allowed disabled:opacity-40;
 }
 @utility btn-primary {
-  @apply btn bg-mango text-noche shadow-[3px_3px_0_0_var(--color-noche)] active:shadow-none;
+  @apply btn bg-mango text-noche;
 }
 @utility btn-mango {
   @apply btn-primary;
 }
 @utility btn-dark {
-  @apply btn bg-noche text-crema;
+  @apply btn bg-noche text-white;
 }
 @utility btn-ghost {
-  @apply btn bg-white text-noche;
+  @apply btn bg-[var(--color-fill)] text-noche;
 }
 @utility input {
-  @apply w-full rounded-2xl border-2 border-noche bg-white px-4 py-3 outline-none focus:ring-4 focus:ring-mango/60;
+  @apply w-full rounded-[12px] border-0 bg-white px-4 py-3 text-[17px] ring-1 ring-[var(--color-separator)] outline-none transition-shadow focus:ring-2 focus:ring-caribe;
 }
 @utility chip {
-  @apply inline-flex items-center gap-1 rounded-full border border-noche/20 px-2.5 py-0.5 text-sm leading-5 font-semibold;
+  @apply inline-flex items-center gap-1 rounded-full bg-[var(--color-fill)] px-2.5 py-0.5 text-[13px] leading-5 font-semibold;
 }
+/* Título grande de iOS */
 @utility title {
-  @apply font-display text-[32px] leading-[38px] font-bold;
+  @apply font-display text-[34px] leading-[41px] font-bold tracking-[-0.03em];
 }
-
-/* Mockups v2: tarjetas blancas suaves y títulos de pantalla */
 @utility soft-card {
-  @apply overflow-hidden rounded-3xl bg-white shadow-[0_6px_20px_#1813370c,0_1px_3px_#18133708];
+  @apply overflow-hidden rounded-[22px] bg-white shadow-[0_1px_2px_#18133708,0_8px_24px_#1813370a] ring-1 ring-[#18133708];
 }
 @utility h-screen-title {
-  @apply font-display text-[32px] leading-[38px] font-bold tracking-[-1px];
+  @apply font-display text-[34px] leading-[41px] font-bold tracking-[-0.03em];
+}
+/* Vidrio esmerilado para barras fijas */
+@utility glass {
+  @apply bg-white/72 backdrop-blur-xl backdrop-saturate-150;
 }
 .art-hero {
   background: url(/hero-pumarejo.jpg) center center / cover;
@@ -132,3 +147,4 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
