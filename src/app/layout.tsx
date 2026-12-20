@@ -32,9 +32,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </div>
         <RegisterSW />
         <PollarBridge />
+        {/* Dependen de la ruta: la entrada redirige antes de que terminen de hidratar, así que solo se pintan en el navegador. */}
         <Suspense>
-          <TabBar />
-          <TamboCompanion />
+          <Hydrated fallback={null}>
+            <TabBar />
+            <TamboCompanion />
+          </Hydrated>
         </Suspense>
       </body>
     </html>
