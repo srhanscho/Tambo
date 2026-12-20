@@ -6,6 +6,7 @@ import { useState } from "react";
 import { BRAND } from "@/config/brand";
 import { Icon, type IconName } from "@/components/Icon";
 import { ModeBadge } from "@/components/ModeBadge";
+import { Mascota } from "@/components/Mascota";
 import { db } from "@/lib/store";
 import { connectWallet, disconnectWallet, usePollarLogin, useWallet } from "@/lib/stellar/wallet";
 import { shortHash } from "@/lib/format";
@@ -29,6 +30,13 @@ export default function Perfil() {
   return (
     <div className="space-y-5">
       <h1 className="h-screen-title">Perfil</h1>
+      <div className="flex flex-col items-center gap-1 pt-1 text-center">
+        <span className="grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-mango to-coral shadow-[0_8px_24px_#ff5a5f40]">
+          <Mascota pose="abraza" size={84} />
+        </span>
+        <p className="font-display text-[22px] font-bold">{address ? "Tu cuenta en Stellar" : "Hola, aquí Tambó"}</p>
+        <p className="text-[15px] text-[var(--color-label2)]">{address ? shortHash(address, 6) : "Conecta una wallet para aportar de verdad"}</p>
+      </div>
       <ModeBadge />
       <div className="soft-card flex items-center gap-3 p-4">
         <span className="grid h-11 w-11 place-items-center rounded-full bg-mango">
@@ -57,23 +65,26 @@ export default function Perfil() {
         <h2 className="font-display text-xl font-bold">Cambiar de vista</h2>
         <RoleCards current={role} />
       </section>
-      <h2 className="font-display text-xl font-bold">Explorar</h2>
-      <ul className="space-y-3">
-        {LINKS.map((l) => (
-          <li key={l.href}>
-            <Link href={l.href} className="soft-card flex items-center gap-3 p-4">
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-caribe/30">
-                <Icon name={l.icon} />
-              </span>
-              <span className="flex-1">
-                <b>{l.title}</b>
-                <small className="block text-sm">{l.desc}</small>
-              </span>
-              <Icon name="right" size={18} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <section className="space-y-2">
+        <h2 className="px-4 text-[13px] font-semibold tracking-wide text-[var(--color-label2)] uppercase">Explorar</h2>
+        {/* lista agrupada al estilo de Ajustes de iOS */}
+        <ul className="soft-card divide-y divide-[var(--color-separator)]">
+          {LINKS.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} className="flex min-h-14 items-center gap-3 px-4 py-3 transition-colors active:bg-noche/5">
+                <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-[8px] bg-caribe text-white">
+                  <Icon name={l.icon} size={18} />
+                </span>
+                <span className="flex-1">
+                  <span className="block text-[17px] leading-5">{l.title}</span>
+                  <small className="block text-[13px] leading-4 text-[var(--color-label2)]">{l.desc}</small>
+                </span>
+                <Icon name="right" size={16} className="text-noche/30" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
       <div className="space-y-2 pt-4 text-center text-sm text-noche/60">
         <Image src="/logo.svg" alt={BRAND.name} width={96} height={25} className="mx-auto opacity-70" />
         <p>{BRAND.slogan} · Stellar Testnet</p>
