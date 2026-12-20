@@ -14,10 +14,29 @@ type Unsigned = { status: string; unsignedTransaction?: string; message?: string
 type ApiError = { status?: string; message?: string; error?: string };
 type QueryValue = string | string[] | boolean | undefined;
 
+const ORGANIZACION = "La cuenta de la organización";
+const FUNDACION = "La cuenta de la fundación";
+const ROLES: Record<string, string> = {
+  serviceProvider: ORGANIZACION,
+  receiver: ORGANIZACION,
+  approver: FUNDACION,
+  platformAddress: FUNDACION,
+  releaseSigner: FUNDACION,
+  disputeResolver: FUNDACION,
+};
+
 // Traduce las respuestas de error a mensajes claros para la interfaz.
 function errorMessage(status: number, json: ApiError): string {
   if (status === 503 && (json.error ?? "").includes("TRUSTLESS_WORK_API_KEY")) {
     return "Falta la API key de Trustless Work en el servidor.";
+  }
+  const sinUsdc = /wallet for role '(\w+)' does not have the required asset/i.exec(json.message ?? "");
+  if (sinUsdc) {
+    const quien = ROLES[sinUsdc[1]] ?? "Una de las cuentas";
+    return `${quien} todavía no acepta USDC de prueba. Agrega el USDC (trustline) en esa wallet e inténtalo de nuevo.`;
+  }
+  if (/insufficient funds to fund/i.test(json.message ?? "")) {
+    return "Tu wallet no tiene suficiente USDC de prueba para este aporte. Pídelo en faucet.circle.com (Stellar Testnet).";
   }
   if (status === 503) return "Trustless Work no está disponible en este momento. Inténtalo de nuevo.";
   if (status >= 500) return json.message || "Trustless Work tuvo un error. Inténtalo de nuevo en un momento.";
