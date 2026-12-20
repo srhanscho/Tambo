@@ -148,3 +148,17 @@ h3 {
   }
 }
 
+/* Tambó se mece suave, y da un saltico cuando lo tocan */
+.tambo-bob {
+  animation: tambo-bob 3.2s ease-in-out infinite, tambo-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes tambo-bob {
+  50% {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+}
+@keyframes tambo-pop {
+  from {
+    transform: scale(0.8);
+  }
+}
