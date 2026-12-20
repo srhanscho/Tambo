@@ -1,4 +1,5 @@
 "use client";
+import { Mascota } from "@/components/Mascota";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleButton, Icon, type IconName } from "@/components/Icon";
@@ -35,6 +36,14 @@ export default function Inicio() {
         </div>
         <CircleButton icon="bell" label="Novedades" onClick={() => router.push("/novedades")} />
       </div>
+
+      <section aria-label="Tambó te saluda" className="soft-card flex items-center gap-3 bg-gradient-to-br from-white to-mango/20 p-4 lg:col-span-2">
+        <Mascota pose="saluda" size={84} className="tambo-bob shrink-0" />
+        <div>
+          <p className="font-display text-[20px] leading-6 font-bold">Soy Tambó, tu tambor.</p>
+          <p className="text-[15px] leading-5 text-noche/70">Cada aporte suena, queda en Stellar y se libera solo cuando la causa muestra cómo lo usó.</p>
+        </div>
+      </section>
 
       {featured && (
         <Link href={`/proyecto/${featured.id}`} className="soft-card block lg:row-span-3">

@@ -1,4 +1,5 @@
 "use client";
+import { Mascota } from "@/components/Mascota";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon, Pill } from "@/components/Icon";
@@ -21,7 +22,13 @@ export default function Causas() {
       <Link href="/mapa" className="flex h-11 items-center gap-1.5 text-sm font-bold">
         <Icon name="pin" size={16} /> Ver en el mapa del Atlántico <Icon name="right" size={16} />
       </Link>
-      {list.length === 0 && <p className="text-noche/60">No encontramos causas con ese nombre.</p>}
+      {list.length === 0 && (
+        <div className="flex flex-col items-center gap-2 py-8 text-center">
+          <Mascota pose="investiga" size={120} />
+          <p className="font-semibold">No encontramos causas con ese nombre.</p>
+          <p className="text-[15px] text-noche/60">Prueba con el municipio o con otra palabra.</p>
+        </div>
+      )}
       <ul className="space-y-3">
         {list.map((p) => {
           const org = d.orgs.find((o) => o.slug === p.orgSlug);
