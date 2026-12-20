@@ -5,6 +5,7 @@ import { Mascota } from "@/components/Mascota";
 import { Sparkles } from "@/components/Sparkles";
 import { useDB } from "@/lib/store";
 import { cop } from "@/lib/format";
+import { Tambor } from "@/components/Ilustracion";
 
 /** 08 · Novedades: hitos liberados recientemente o estado vacío. */
 export default function Novedades() {
@@ -24,6 +25,7 @@ export default function Novedades() {
           <div className="relative mx-auto mb-8 grid h-[296px] place-items-center">
             <span className="absolute h-[248px] w-[248px] rounded-full bg-mango/20 shadow-[0_0_0_26px_#ffc93c1f,0_0_0_52px_#ffc93c0d]" />
             <Sparkles />
+            <Tambor tipo="alegre" size={120} className="absolute right-6 bottom-6 rotate-12 opacity-90" />
             <Mascota pose="duerme" size={160} className="relative" />
           </div>
           <h1 className="h-screen-title">

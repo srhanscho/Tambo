@@ -6,6 +6,7 @@ import { RitmoBars } from "@/components/RitmoBars";
 import { useDB } from "@/lib/store";
 import { cop, explorerTx, usdToCop } from "@/lib/format";
 import type { Project } from "@/lib/types";
+import { Tambor } from "@/components/Ilustracion";
 
 type Estado = { label: string; icon: IconName; tone: "mango" | "coral" | "caribe" };
 
@@ -32,7 +33,10 @@ export default function MiRitmo() {
   return (
     <div className="vista-amplia">
       <div className="flex items-center justify-between">
-        <h1 className="h-screen-title">Mi ritmo</h1>
+        <div className="flex items-center gap-2">
+          <Tambor tipo="anillos" size={52} className="-rotate-6" />
+          <h1 className="h-screen-title">Mi ritmo</h1>
+        </div>
         <CircleButton icon="bell" label="Novedades" onClick={() => router.push("/novedades")} />
       </div>
       <div className="mt-2 flex justify-between text-sm">
@@ -40,7 +44,8 @@ export default function MiRitmo() {
         <span>{ejemplo ? "Ejemplo · COP" : "COP"}</span>
       </div>
       {dons.length === 0 ? (
-        <p className="mt-8 text-center text-noche/70">
+        <p className="mt-8 flex flex-col items-center gap-3 text-center text-noche/70">
+          <Tambor tipo="alegre" size={140} />
           Aún no tienes aportes. <Link className="font-bold underline" href="/causas">Explora causas</Link>
         </p>
       ) : (

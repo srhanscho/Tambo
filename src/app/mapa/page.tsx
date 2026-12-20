@@ -5,6 +5,8 @@ import { useDB } from "@/lib/store";
 import { Mascota } from "@/components/Mascota";
 import { hit } from "@/lib/audio/drums";
 import { actividad, MapaAtlantico } from "@/components/MapaAtlantico";
+import { Ilustracion } from "@/components/Ilustracion";
+import { Icon } from "@/components/Icon";
 
 export default function MapaPage() {
   const d = useDB();
@@ -22,6 +24,9 @@ export default function MapaPage() {
 
   return (
     <div className="space-y-4">
+      <div className="relative h-32 overflow-hidden rounded-[22px] lg:h-44">
+        <Ilustracion nombre="magdalena" prioridad />
+      </div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-display text-4xl font-bold">El Atlántico sonando</h1>
@@ -29,7 +34,7 @@ export default function MapaPage() {
         </div>
         <div className="flex items-center gap-3">
         <Mascota pose="investiga" size={112} />
-        <button className="btn-primary" onClick={() => d.orgs.forEach((o, i) => tocar(o.slug, i * 0.45))}>🔊 Tocar el mapa</button>
+        <button className="btn-primary" onClick={() => d.orgs.forEach((o, i) => tocar(o.slug, i * 0.45))}><Icon name="music" size={18} /> Tocar el mapa</button>
         </div>
       </div>
       <div className="card overflow-hidden p-0">

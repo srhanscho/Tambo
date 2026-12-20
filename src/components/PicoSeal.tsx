@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BRAND } from "@/config/brand";
 import type { Org } from "@/lib/types";
 import { MODULES } from "@/lib/types";
+import { SelloTambo } from "./Ilustracion";
 
 /** El Sello Renova con estilo de placa de picó barranquillero. */
 export function PicoSeal({ org, small = false }: { org: Org; small?: boolean }) {
@@ -9,7 +10,7 @@ export function PicoSeal({ org, small = false }: { org: Org; small?: boolean }) 
   if (small)
     return ok ? (
       <Link href={`/sello/${org.slug}`} className="chip border-noche bg-mango font-bold">
-        🔊 Sello {BRAND.program}
+        <SelloTambo size={18} /> Sello {BRAND.program}
       </Link>
     ) : (
       <span className="chip bg-noche/5 text-noche/60">Sin sello aún</span>
@@ -19,11 +20,7 @@ export function PicoSeal({ org, small = false }: { org: Org; small?: boolean }) 
       <div className="pico-pattern h-3 rounded-t-[1.6rem]" />
       <div className="flex items-center gap-4 px-5 py-4">
         {/* parlante */}
-        <div className="relative grid h-24 w-24 shrink-0 place-items-center rounded-full border-4 border-mango bg-noche">
-          <div className="grid h-16 w-16 place-items-center rounded-full border-4 border-coral bg-[radial-gradient(circle,#00c7bc_0_30%,#181337_31%)]">
-            <div className="h-5 w-5 rounded-full bg-mango" />
-          </div>
-        </div>
+        <SelloTambo size={104} className={`shrink-0 drop-shadow-[0_6px_16px_#00000055] ${ok ? "" : "opacity-50 grayscale"}`} />
         <div className="min-w-0 text-crema">
           <p className="font-display text-xs uppercase tracking-[0.3em] text-mango">Sello {BRAND.program}</p>
           <p className="font-display text-2xl leading-tight font-bold">{org.name}</p>

@@ -6,6 +6,7 @@ import { TasaChip } from "@/components/TasaChip";
 import { useTasa } from "@/lib/useTasa";
 import { useDB } from "@/lib/store";
 import { cop, explorerTx, shortHash, usd } from "@/lib/format";
+import { Tambor } from "@/components/Ilustracion";
 
 // Recibo imprimible de un aporte. Se guarda como PDF desde el diálogo de impresión
 // y también se descarga como JSON para verificarlo contra la transacción en Stellar.
@@ -54,7 +55,7 @@ export default function ReciboPage() {
           <h1 className="font-display text-2xl font-bold">≈ {cop(totalCop)}</h1>
           <p className="text-sm text-noche/60">{usd(don.amountUsd)}{don.napaUsd > 0 && ` + ñapa ${usd(don.napaUsd)}`}</p>
         </div>
-        <img src="/logo.svg" alt={BRAND.name} className="h-8" />
+        <Tambor tipo="anillos" size={64} className="-mt-1 rotate-6" />
       </header>
       <TasaChip />
       <RitmoBars hash={don.txHash} height={56} />

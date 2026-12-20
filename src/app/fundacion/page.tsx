@@ -17,6 +17,7 @@ import { currentAddress } from "@/lib/stellar/wallet";
 import { STELLAR } from "@/lib/stellar/config";
 import { approveMilestone, releaseMilestone, deployEscrow } from "@/lib/escrow";
 import { play, milestonePattern, CANCION } from "@/lib/audio/drums";
+import { SelloTambo, Tambor } from "@/components/Ilustracion";
 
 type Section = "resumen" | "organizaciones" | "campanas" | "evidencias" | "fondos" | "donantes" | "certificados";
 const MENU: { key: Section; label: string; icon: IconName }[] = [
@@ -119,6 +120,10 @@ export default function Admin() {
         <div className="mx-auto max-w-6xl space-y-6 p-6 pb-32 md:px-10 md:pt-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
+              <div className="mb-3 flex items-center gap-3">
+                <Tambor tipo="alegre" size={56} />
+                <SelloTambo size={44} />
+              </div>
               <h1 className="h-screen-title">Panel de la fundación</h1>
               <p className="text-sm text-noche/60">{BRAND.foundation} · {d.projects.some((p) => p.simulated) ? "Ejemplo · " : ""}COP</p>
             </div>
