@@ -14,6 +14,7 @@ import { RoleCards, SesionBox } from "@/components/RoleSwitch";
 import { useSesion } from "@/lib/auth/client";
 import { roleStore, WELCOME_KEY } from "@/lib/role";
 import { orgStore } from "@/lib/useOrg";
+import { SelectorTema } from "@/components/SelectorTema";
 
 const LINKS: { href: string; icon: IconName; title: string; desc: string }[] = [
   { href: "/verificar", icon: "seal", title: "Verificar un Sello", desc: "Consulta en Stellar si una organización está certificada" },
@@ -77,6 +78,10 @@ export default function Perfil() {
           </div>
         </details>
       )}
+      <section className="space-y-3">
+        <h2 className="font-display text-xl font-bold">Apariencia</h2>
+        <SelectorTema />
+      </section>
       <section className="space-y-3">
         <h2 className="font-display text-xl font-bold">Tu acceso</h2>
         <SesionBox />

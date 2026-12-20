@@ -43,7 +43,7 @@ export default function Causas() {
                 </div>
                 <div className="min-w-0 flex-1 space-y-1">
                   <h2 className="font-display leading-5 font-bold">{p.title}</h2>
-                  <p className="text-sm text-[#524e67]">
+                  <p className="text-sm text-label2">
                     {org?.name} · {org?.municipio}
                   </p>
                   <div className="h-2 overflow-hidden rounded-full bg-noche/10">

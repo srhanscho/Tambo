@@ -1,20 +1,70 @@
 @import "tailwindcss";
 
 /* Tambó · Guía de marca v2 */
-@theme inline {
+@theme {
   --color-noche: #181337;
   --color-crema: #fff8e7;
   --color-mango: #ffc93c;
   --color-coral: #ff5a5f;
   --color-caribe: #00c7bc;
   --color-fucsia: #eb087c;
-  /* Estilo Apple: San Francisco en dispositivos Apple, Inter como respaldo en el resto. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+  --color-white: #fff;
   /* Grises de sistema sobre la paleta de marca */
   --color-label2: #3c3c4399;
   --color-fill: #78788014;
   --color-separator: #3c3c4329;
+  /* Fondo detrás de la columna del teléfono y sombras suaves */
+  --color-lienzo: #efe9dc;
+  --color-sombra: #18133712;
+}
+@theme inline {
+  /* Estilo Apple: San Francisco en dispositivos Apple, Inter como respaldo en el resto. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), system-ui, sans-serif;
+}
+
+/* Modo oscuro: sigue al sistema, salvo que la persona elija Claro u Oscuro en Perfil.
+   Noche y crema se invierten (texto claro sobre fondo de noche) y el blanco pasa a ser la superficie de las tarjetas. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --color-noche: #f4efff;
+    --color-crema: #0f0c24;
+    --color-white: #1c1838;
+    --color-mango: #ffcf52;
+    --color-caribe: #19d3c8;
+    --color-coral: #ff6b70;
+    --color-label2: #ebebf599;
+    --color-fill: #7878805c;
+    --color-separator: #54545899;
+    --color-lienzo: #08061a;
+    --color-sombra: #00000066;
+    color-scheme: dark;
+  }
+}
+:root[data-tema="oscuro"] {
+  --color-noche: #f4efff;
+  --color-crema: #0f0c24;
+  --color-white: #1c1838;
+  --color-mango: #ffcf52;
+  --color-caribe: #19d3c8;
+  --color-coral: #ff6b70;
+  --color-label2: #ebebf599;
+  --color-fill: #7878805c;
+  --color-separator: #54545899;
+  --color-lienzo: #08061a;
+  --color-sombra: #00000066;
+  color-scheme: dark;
+}
+/* Las piezas de noche (tarjetas oscuras, botón oscuro) siguen siendo noche en ambos modos. */
+:where(.bg-noche, .btn-dark) {
+  --color-noche: #181337;
+  --color-crema: #fff8e7;
+  --color-white: #fff;
+}
+/* Sobre los colores de acento el texto siempre es tinta oscura, en claro y en oscuro. */
+:where(.bg-mango, .bg-caribe, .bg-coral, .btn-primary, .btn-mango) {
+  --color-noche: #181337;
+  --color-crema: #fff8e7;
 }
 
 body {
@@ -45,7 +95,7 @@ h3 {
 }
 
 @utility card {
-  @apply rounded-[22px] bg-white p-5 shadow-[0_1px_2px_#18133708,0_8px_24px_#1813370a] ring-1 ring-[#18133708];
+  @apply rounded-[22px] bg-white p-5 shadow-[0_1px_2px_var(--color-sombra),0_8px_24px_var(--color-sombra)] ring-1 ring-[var(--color-separator)]/30;
 }
 /* Botones al estilo iOS: rellenos, sin borde, 50 px de alto, respuesta al tocar sin mover el diseño */
 @utility btn {
@@ -74,7 +124,7 @@ h3 {
   @apply font-display text-[34px] leading-[41px] font-bold tracking-[-0.03em];
 }
 @utility soft-card {
-  @apply overflow-hidden rounded-[22px] bg-white shadow-[0_1px_2px_#18133708,0_8px_24px_#1813370a] ring-1 ring-[#18133708];
+  @apply overflow-hidden rounded-[22px] bg-white shadow-[0_1px_2px_var(--color-sombra),0_8px_24px_var(--color-sombra)] ring-1 ring-[var(--color-separator)]/30;
 }
 @utility h-screen-title {
   @apply font-display text-[34px] leading-[41px] font-bold tracking-[-0.03em];
@@ -98,11 +148,23 @@ h3 {
 
 /* Impresión: recibos y certificados salen limpios, sin barra de pestañas ni fondo de teléfono. */
 @media print {
+  /* Margen cero quita el encabezado y pie del navegador; el aire lo pone el cuerpo. */
   @page {
-    margin: 14mm;
+    margin: 0;
+  }
+  html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   body {
     background: white !important;
+    padding: 12mm;
+  }
+  .recibo-entra,
+  .recibo-sello,
+  .recibo-mascota,
+  .recibo-barras i {
+    animation: none !important;
   }
   nav,
   .print\:hidden {
@@ -163,39 +225,93 @@ h3 {
   }
 }
 
-/* Recibo: entra como un ticket que sale de la impresora, y el sello cae encima */
+/* Mapa real del Atlántico */
+.tambo-mapa {
+  background: var(--color-crema);
+  font-family: var(--font-sans);
+  z-index: 0;
+}
+.tambo-mapa .leaflet-tooltip {
+  border: 0;
+  border-radius: 12px;
+  background: var(--color-white);
+  color: var(--color-noche);
+  box-shadow: 0 8px 24px var(--color-sombra);
+}
+.tambo-mapa .leaflet-tooltip-top::before {
+  border-top-color: var(--color-white);
+}
+.tambo-mapa .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--color-white) 80%, transparent);
+  color: var(--color-label2);
+}
+.tambo-mapa .leaflet-control-attribution a {
+  color: inherit;
+}
+.tambo-mapa .leaflet-bar a {
+  background: var(--color-white);
+  color: var(--color-noche);
+  border-color: var(--color-separator);
+}
+.tambo-marcador {
+  background: none;
+  border: 0;
+}
+.tambo-tambor {
+  display: block;
+  filter: drop-shadow(0 6px 8px #0006);
+  transform-origin: 50% 90%;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
+}
+.tambo-tambor img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tambo-tambor:hover,
+.tambo-tambor.sonando {
+  transform: scale(1.22) rotate(-4deg);
+}
+.tambo-tambor.sonando {
+  animation: tambo-golpe 0.25s ease-out;
+}
+@keyframes tambo-golpe {
+  40% {
+    transform: scale(1.3) translateY(-4px);
+  }
+}
+
+/* Recibo: sale como de una impresora, el sello cae y el ritmo se levanta */
 .recibo-entra {
   animation: recibo-entra 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes recibo-entra {
   from {
+    transform: translateY(36px) scaleY(0.96);
     opacity: 0;
-    transform: translateY(-24px) scaleY(0.96);
-    transform-origin: top;
   }
 }
 .recibo-sello {
-  animation: recibo-sello 0.5s 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: recibo-sello 0.5s 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 @keyframes recibo-sello {
   from {
+    transform: scale(2.2) rotate(-20deg);
     opacity: 0;
-    transform: scale(1.8) rotate(-24deg);
-  }
-  to {
-    transform: rotate(-10deg);
   }
 }
-.recibo-barras > * {
-  animation: recibo-barra 0.9s ease-out both;
-  transform-origin: bottom;
+.recibo-mascota {
+  animation: tambo-bob 3.2s 1s ease-in-out infinite;
 }
-.recibo-barras > *:nth-child(3n) {
-  animation-delay: 0.1s;
+.recibo-barras i {
+  transform-origin: center;
+  animation: recibo-barra 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
-.recibo-barras > *:nth-child(3n + 1) {
-  animation-delay: 0.2s;
-}
+.recibo-barras i:nth-child(4n + 1) { animation-delay: 0.35s; }
+.recibo-barras i:nth-child(4n + 2) { animation-delay: 0.45s; }
+.recibo-barras i:nth-child(4n + 3) { animation-delay: 0.55s; }
+.recibo-barras i:nth-child(4n) { animation-delay: 0.65s; }
 @keyframes recibo-barra {
   from {
     transform: scaleY(0.1);
