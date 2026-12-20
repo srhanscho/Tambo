@@ -70,7 +70,7 @@ export default function Admin() {
 
   return (
     <div className="fixed inset-0 z-50 flex overflow-hidden bg-crema">
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-noche/10 bg-white p-5 md:flex">
+      <aside className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-noche/10 bg-white p-5 md:flex">
         <Image src="/logo.svg" alt={BRAND.name} width={112} height={30} />
         <p className="mt-1 text-sm text-noche/60">Panel de {BRAND.foundation}</p>
         <nav className="mt-8 space-y-1">
