@@ -492,7 +492,7 @@ function EvidenceInbox({ items, busyKey, onApprove, onReject }: { items: InboxIt
             </div>
             <p className="mt-1 text-sm">{ev.compa.message}</p>
             <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              {ev.compa.checks.map((c) => <li key={c.label}>{c.ok ? "✅" : "⚠️"} {c.label}</li>)}
+              {ev.compa.checks.map((c) => <li key={c.label} className="flex items-center gap-1"><Icon name={c.ok ? "tick" : "alert"} size={15} className={c.ok ? "text-caribe" : "text-coral"} /> {c.label}</li>)}
             </ul>
           </div>
         )}

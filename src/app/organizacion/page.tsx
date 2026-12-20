@@ -5,6 +5,7 @@ import { PicoSeal } from "@/components/PicoSeal";
 import { db, modulesDone } from "@/lib/store";
 import { MODULES } from "@/lib/types";
 import { useOrg } from "@/lib/useOrg";
+import { Icon } from "@/components/Icon";
 
 /** Formación Renova y Sello: el primer paso de una organización. */
 export default function FormacionPage() {
@@ -22,7 +23,7 @@ export default function FormacionPage() {
               <p className="text-xs text-noche/60">{m.desc}</p>
             </div>
             {org.modules[m.key] ? (
-              <span className="chip shrink-0 bg-caribe whitespace-nowrap text-noche">Completado ✓</span>
+              <span className="chip inline-flex shrink-0 items-center gap-1 bg-caribe whitespace-nowrap text-noche"><Icon name="tick" size={14} /> Completado</span>
             ) : (
               <button className="btn-ghost text-sm" onClick={() => db.upsertOrg({ ...org, modules: { ...org.modules, [m.key]: true } })}>
                 Marcar completado

@@ -3,6 +3,7 @@ import { BRAND } from "@/config/brand";
 import type { Org } from "@/lib/types";
 import { MODULES } from "@/lib/types";
 import { SelloTambo } from "./Ilustracion";
+import { Icon } from "@/components/Icon";
 
 /** El Sello Renova con estilo de placa de picó barranquillero. */
 export function PicoSeal({ org, small = false }: { org: Org; small?: boolean }) {
@@ -27,8 +28,8 @@ export function PicoSeal({ org, small = false }: { org: Org; small?: boolean }) 
           <p className="text-sm text-crema/70">{org.municipio}, Atlántico</p>
           <div className="mt-2 flex flex-wrap gap-1">
             {MODULES.map((m) => (
-              <span key={m.key} className={`chip border-crema/30 ${org.modules[m.key] ? "bg-caribe text-noche" : "text-crema/50"}`}>
-                {org.modules[m.key] ? "✓" : "○"} {m.title}
+              <span key={m.key} className={`chip inline-flex items-center gap-1 border-crema/30 ${org.modules[m.key] ? "bg-caribe text-noche" : "text-crema/50"}`}>
+                <Icon name={org.modules[m.key] ? "tick" : "circle"} size={13} /> {m.title}
               </span>
             ))}
           </div>

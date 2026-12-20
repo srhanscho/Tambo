@@ -29,12 +29,12 @@ export function reviewEvidence(opts: {
   const fails = checks.filter((c) => !c.ok).length;
   const n = milestoneIndex + 1;
   if (reused)
-    return { verdict: "rechazar", checks, message: `Eche, compa, esta misma foto ya la mandaron en otra etapa. Así no, mi llave 🙅🏽` };
+    return { verdict: "rechazar", checks, message: `Eche, compa, esta misma foto ya la mandaron en otra etapa. Así no, mi llave.` };
   if (fails === 0)
-    return { verdict: "ok", checks, message: `¡Ajá! Esta factura sí cuadra con la etapa ${n} ✅ Monto en orden y soporte claro. Dale, fundación.` };
+    return { verdict: "ok", checks, message: `¡Ajá! Esta factura sí cuadra con la etapa ${n}. Monto en orden y soporte claro. Dale, fundación.` };
   if (fails <= 2)
-    return { verdict: "revisar", checks, message: `Mmm, vamos bien pero hay cositas: ${checks.filter((c) => !c.ok).map((c) => c.label.toLowerCase()).join(", ")}. Échenle un ojo antes de aprobar 👀` };
-  return { verdict: "rechazar", checks, message: `Uy no, compa, esto no me cuadra pa' la etapa ${n}. Manden la factura bien tomada y con el monto 📸` };
+    return { verdict: "revisar", checks, message: `Mmm, vamos bien pero hay cositas: ${checks.filter((c) => !c.ok).map((c) => c.label.toLowerCase()).join(", ")}. Échenle un ojo antes de aprobar.` };
+  return { verdict: "rechazar", checks, message: `Uy no, compa, esto no me cuadra pa' la etapa ${n}. Manden la factura bien tomada y con el monto.` };
 }
 
 export function suggestCampaign(goalCop: number, item: string) {

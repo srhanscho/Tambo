@@ -8,6 +8,7 @@ import { cop, shortHash, slugify } from "@/lib/format";
 import { useWallet } from "@/lib/stellar/wallet";
 import { suggestCampaign } from "@/lib/compa";
 import { useOrg } from "@/lib/useOrg";
+import { Icon } from "@/components/Icon";
 
 /** Crear una campaña y enviarla a revisión. Solo con el Sello. */
 export default function CampanaPage() {
@@ -20,7 +21,7 @@ export default function CampanaPage() {
         <NewCampaign key={org.slug} orgSlug={org.slug} />
       ) : (
         <div className="card space-y-3">
-          <p>🔒 Necesitas el Sello {BRAND.program} para crear una campaña.</p>
+          <p className="flex items-center gap-2"><Icon name="lock" size={18} /> Necesitas el Sello {BRAND.program} para crear una campaña.</p>
           <Link href="/organizacion" className="btn-ghost">Ir a Formación</Link>
         </div>
       )}
@@ -110,7 +111,7 @@ function NewCampaign({ orgSlug }: { orgSlug: string }) {
           </div>
         ))}
         <p className={`text-sm ${sum === goal ? "text-noche" : "text-coral"}`}>
-          Suma de etapas: {cop(sum)} {sum === goal ? "✓ cuadra con la meta" : `(la meta es ${cop(goal)})`}
+          Suma de etapas: {cop(sum)} {sum === goal ? "· cuadra con la meta" : `(la meta es ${cop(goal)})`}
         </p>
         <button className="btn-primary" disabled={busy || sum !== goal} onClick={create}>
           {busy ? "Enviando…" : "Enviar a revisión"}
@@ -118,7 +119,7 @@ function NewCampaign({ orgSlug }: { orgSlug: string }) {
         {err && <p className="text-sm text-coral">{err}</p>}
       </div>
       <div className="space-y-3 rounded-3xl bg-noche p-4 text-crema">
-        <p className="font-display text-xl font-bold">🤖 {BRAND.assistant}</p>
+        <p className="flex items-center gap-2 font-display text-xl font-bold"><Icon name="beat" size={20} className="text-mango" /> {BRAND.assistant}</p>
         <p className="text-sm text-crema/80">Cuéntale qué necesitas y él te arma las etapas.</p>
         <input className="input text-noche" aria-label="Qué necesita tu proyecto" value={item} onChange={(e) => setItem(e.target.value)} />
         <button

@@ -6,8 +6,9 @@ import { sha256File } from "@/lib/hash";
 import { reviewEvidence } from "@/lib/compa";
 import { submitEvidence } from "@/lib/escrow";
 import { cop } from "@/lib/format";
+import { Icon, type IconName } from "@/components/Icon";
 
-type Msg = { from: "org" | "bot"; text: string };
+type Msg = { from: "org" | "bot"; text: string; icon?: IconName };
 
 /**
  * Sube la evidencia de un hito. En la cadena solo queda el hash SHA-256 del archivo,
@@ -32,7 +33,7 @@ export function EvidenceUploader({ project, idx }: { project: Project; idx: numb
     const push = (x: Msg) => setChat((c) => [...c, x]);
     try {
       if (via === "whatsapp") {
-        push({ from: "org", text: `📷 ${file.name} · Factura etapa ${idx + 1} por ${cop(amount)}` });
+        push({ from: "org", icon: "camera", text: `${file.name} · Factura etapa ${idx + 1} por ${cop(amount)}` });
         await new Promise((r) => setTimeout(r, 600));
         push({ from: "bot", text: "Recibido, mi llave. Calculando la huella del archivo…" });
       }
@@ -68,8 +69,8 @@ export function EvidenceUploader({ project, idx }: { project: Project; idx: numb
       );
       db.upsertProject({ ...project, milestones });
       if (via === "whatsapp") {
-        push({ from: "bot", text: `${r.simulated ? "🧪 Prueba, sin enviar a Stellar. Huella" : "✅ Huella guardada en Stellar"}: ${sha.slice(0, 10)}… La fundación ya la puede revisar.` });
-        push({ from: "bot", text: `🤖 Compa dice: ${compa.message}` });
+        push({ from: "bot", icon: r.simulated ? "flask" : "seal", text: `${r.simulated ? "Prueba, sin enviar a Stellar. Huella" : "Huella guardada en Stellar"}: ${sha.slice(0, 10)}… La fundación ya la puede revisar.` });
+        push({ from: "bot", icon: "chat", text: `Compa dice: ${compa.message}` });
       }
     } catch (e) {
       setErr((e as Error).message);
@@ -82,15 +83,17 @@ export function EvidenceUploader({ project, idx }: { project: Project; idx: numb
     <div className="mt-3 space-y-3 rounded-2xl border-2 border-dashed border-noche/20 p-3">
       <div className="flex gap-1 text-sm">
         {(["whatsapp", "web"] as const).map((v) => (
-          <button key={v} onClick={() => setVia(v)} className={`rounded-full px-3 py-1 font-bold ${via === v ? "bg-noche text-crema" : "bg-noche/5"}`}>
-            {v === "whatsapp" ? "📱 Por WhatsApp" : "💻 En la web"}
+          <button key={v} onClick={() => setVia(v)} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-bold ${via === v ? "bg-noche text-crema" : "bg-noche/5"}`}>
+            <Icon name={v === "whatsapp" ? "phone" : "monitor"} size={15} />
+            {v === "whatsapp" ? "Por WhatsApp" : "En la web"}
           </button>
         ))}
       </div>
       {via === "whatsapp" && chat.length > 0 && (
         <div className="space-y-2 rounded-2xl bg-[#ECE5DD] p-3 text-sm">
           {chat.map((c, i) => (
-            <p key={i} className={`max-w-[85%] rounded-xl px-3 py-1.5 shadow-sm ${c.from === "org" ? "ml-auto bg-[#DCF8C6]" : "bg-white"}`}>
+            <p key={i} className={`max-w-[85%] rounded-xl px-3 py-1.5 shadow-sm ${c.from === "org" ? "ml-auto bg-[#DCF8C6]" : "bg-white"} text-[#111]`}>
+              {c.icon && <Icon name={c.icon} size={14} className="mr-1 inline align-[-2px]" />}
               {c.text}
             </p>
           ))}

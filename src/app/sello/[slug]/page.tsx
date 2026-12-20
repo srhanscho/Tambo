@@ -8,6 +8,7 @@ import { TxLink } from "@/components/TxLink";
 import { useDB } from "@/lib/store";
 import { verificarOrg, type SelloCheck } from "@/lib/stellar/sello";
 import { explorerAccount } from "@/lib/format";
+import { Icon } from "@/components/Icon";
 
 export default function SelloPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -31,9 +32,9 @@ export default function SelloPage() {
           {check === null ? (
             <p>Consultando la cadena…</p>
           ) : check.ok ? (
-            <p className="rounded-2xl bg-caribe p-3 font-bold text-noche">✅ Verificado en Stellar: {BRAND.foundation} lo tiene vigente.</p>
+            <p className="flex items-center gap-2 rounded-2xl bg-caribe p-3 font-bold text-noche"><Icon name="seal" size={18} /> Verificado en Stellar: {BRAND.foundation} lo tiene vigente.</p>
           ) : (
-            <p className="rounded-2xl bg-mango/40 p-3">⚠️ {check.reason}</p>
+            <p className="flex items-center gap-2 rounded-2xl bg-mango/40 p-3"><Icon name="alert" size={18} /> {check.reason}</p>
           )}
           <dl className="grid grid-cols-[120px_1fr] gap-x-3 gap-y-1 font-mono text-xs break-all">
             <dt className="font-sans font-bold">Entrada</dt>

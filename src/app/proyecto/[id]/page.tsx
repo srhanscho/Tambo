@@ -231,7 +231,7 @@ export default function ProjectPage() {
         </ol>
         {allReleased && (
           <button className="btn-ghost mt-3 w-full" onClick={() => play(CANCION)}>
-            🎶 Escuchar la canción de la causa
+            <Icon name="music" size={18} /> Escuchar la canción de la causa
           </button>
         )}
         <div className="h-4" />

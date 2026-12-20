@@ -2,12 +2,13 @@
 import type { Project } from "@/lib/types";
 import { cop } from "@/lib/format";
 import { TxLink } from "./TxLink";
+import { Icon } from "@/components/Icon";
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   pendiente: { label: "Esperando soporte de uso", cls: "bg-noche/5 text-noche/60" },
   en_revision: { label: "Revisando el soporte", cls: "bg-mango/30" },
   aprobado: { label: "Aprobado", cls: "bg-caribe/15 text-noche" },
-  liberado: { label: "Fondos entregados ✓", cls: "bg-caribe text-noche" },
+  liberado: { label: "Fondos entregados", cls: "bg-caribe text-noche" },
 };
 
 export function MilestoneList({ project, children }: { project: Project; children?: (idx: number) => React.ReactNode }) {
@@ -29,10 +30,10 @@ export function MilestoneList({ project, children }: { project: Project; childre
             </div>
             {m.evidence && (
               <div className="mt-3 space-y-1 rounded-xl bg-crema p-3 text-sm">
-                <p>
-                  📎 <b>{m.evidence.fileName}</b> {m.evidence.via === "whatsapp" && <span className="chip bg-[#25D366]/20">vía WhatsApp</span>}
+                <p className="flex flex-wrap items-center gap-1.5">
+                  <Icon name="clip" size={15} /> <b>{m.evidence.fileName}</b> {m.evidence.via === "whatsapp" && <span className="chip bg-[#25D366]/20">vía WhatsApp</span>}
                 </p>
-                {m.evidence.compa && <p className="text-noche/80">🤖 {m.evidence.compa.message}</p>}
+                {m.evidence.compa && <p className="flex gap-1.5 text-noche/80"><Icon name="chat" size={15} className="mt-0.5" /> <span>{m.evidence.compa.message}</span></p>}
                 <details>
                   <summary className="cursor-pointer text-noche/60">Detalle técnico</summary>
                   <p className="mt-1 font-mono text-xs break-all text-noche/60">Huella del archivo (sha256): {m.evidence.sha256}</p>
