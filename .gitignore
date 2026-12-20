@@ -45,3 +45,4 @@ next-env.d.ts
 /target/
 contracts/*/target/
 contracts/*/test_snapshots/
+/qa-informe

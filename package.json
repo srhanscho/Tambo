@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "lint": "eslint"
+    "lint": "eslint",
+    "qa": "node scripts/qa/agente-qa.mjs"
   },
   "dependencies": {
     "@pollar/core": "^0.12.0",
