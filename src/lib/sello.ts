@@ -75,6 +75,11 @@ export async function consultarSello(orgId: string): Promise<VerificacionSello> 
   };
 }
 
+const MAX_PAGINAS = 40;
+
+/** El cursor de la RPC empieza con un TOID: los 32 bits altos son el número de ledger. */
+const ledgerDelCursor = (cursor: string) => Number(BigInt(cursor.split("-")[0]) >> BigInt(32));
+
 export type EventoSello = {
   orgId: string;
   accion: "emitido" | "revocado";
@@ -85,17 +90,22 @@ export type EventoSello = {
 /**
  * Historial de eventos del sello en la cadena (emisiones y revocaciones).
  * Si se pasa `orgId`, filtra los eventos de esa organización. La RPC de
- * testnet conserva los eventos recientes (~3000 ledgers hacia atrás).
+ * testnet conserva unos 7 días de eventos y cada respuesta solo recorre una
+ * parte, así que se avanza con el cursor hasta llegar al último ledger.
  */
 export async function historialSello(orgId?: string): Promise<EventoSello[]> {
   const server = new rpc.Server(RPC_URL);
-  const { sequence } = await server.getLatestLedger();
-  const res = await server.getEvents({
-    filters: [{ type: "contract", contractIds: [SELLO_CONTRACT_ID] }],
-    startLedger: Math.max(1, sequence - 3000),
-  });
+  const { oldestLedger } = await server.getHealth();
+  const filters: rpc.Api.EventFilter[] = [{ type: "contract", contractIds: [SELLO_CONTRACT_ID] }];
+  // Un margen sobre el ledger más antiguo evita pedir uno que la RPC ya descartó.
+  let res = await server.getEvents({ filters, startLedger: oldestLedger + 20 });
+  const eventos = [...res.events];
+  for (let pagina = 0; pagina < MAX_PAGINAS && ledgerDelCursor(res.cursor) < res.latestLedger; pagina++) {
+    res = await server.getEvents({ filters, cursor: res.cursor });
+    eventos.push(...res.events);
+  }
   const historial: EventoSello[] = [];
-  for (const ev of res.events) {
+  for (const ev of eventos) {
     const topics = (ev.topic ?? []).map((t) => scValToNative(t) as unknown);
     const [marca, accion, orgIdTopico] = topics;
     if (marca !== "sello") continue;
