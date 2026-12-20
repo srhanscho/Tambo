@@ -43,11 +43,10 @@ function tambor(tam: number, sonando: boolean, nombre: string) {
   });
 }
 
-/** Mapa real del Atlántico (OpenStreetMap vía CARTO), delimitado al departamento, con un tambor ilustrado por organización. */
+/** Mapa real del Atlántico (teselas de OpenStreetMap, sin llave), delimitado al departamento, con un tambor ilustrado por organización. */
 export default function MapaReal({ d, beat = "", onPick, interactivo = true, className = "" }: { d: DB; beat?: string; onPick?: (slug: string) => void; interactivo?: boolean; className?: string }) {
   const oscuro = useOscuro();
   const max = Math.max(1, ...d.orgs.map((o) => actividad(d, o.slug)));
-  const estilo = oscuro ? "dark_all" : "rastertiles/voyager";
   return (
     <MapContainer
       bounds={CAJA}
@@ -65,11 +64,11 @@ export default function MapaReal({ d, beat = "", onPick, interactivo = true, cla
       attributionControl
       className={`tambo-mapa ${className}`}
     >
+      {/* CARTO ahora pide llave; OpenStreetMap no. En oscuro se invierten las teselas con CSS. */}
       <TileLayer
-        key={estilo}
-        url={`https://{s}.basemaps.cartocdn.com/${estilo}/{z}/{x}/{y}{r}.png`}
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        subdomains="abcd"
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        className={oscuro ? "tambo-teselas-oscuras" : undefined}
       />
       <GeoJSON data={MASCARA} interactive={false} style={{ stroke: false, fillColor: oscuro ? "#05040f" : COLORS.noche, fillOpacity: oscuro ? 0.55 : 0.28 }} />
       <GeoJSON
