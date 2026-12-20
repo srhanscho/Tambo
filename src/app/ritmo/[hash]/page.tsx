@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BRAND } from "@/config/brand";
 import { RhythmGrid } from "@/components/RhythmGrid";
 import { Mascota } from "@/components/Mascota";
@@ -10,6 +10,7 @@ import { ritmoFromHash } from "@/lib/audio/ritmo";
 import { play, stopAll } from "@/lib/audio/drums";
 import { useDB } from "@/lib/store";
 import { usd } from "@/lib/format";
+import { Icon } from "@/components/Icon";
 
 export default function RitmoPage() {
   const { hash } = useParams<{ hash: string }>();
@@ -18,6 +19,8 @@ export default function RitmoPage() {
   const [step, setStep] = useState(-1);
   const [playing, setPlaying] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Al salir de la página no sigue sonando.
+  useEffect(() => stopAll, []);
   const don = d.donations.find((x) => x.txHash === hash);
   const project = don && d.projects.find((p) => p.id === don.projectId);
 
@@ -52,16 +55,17 @@ export default function RitmoPage() {
                 setStep(-1);
               }}
             >
-              {playing ? "■ Parar" : "▶ Escuchar"}
+              <Icon name={playing ? "close" : "play"} size={18} /> {playing ? "Parar" : "Escuchar"}
             </button>
             <button
               className="btn bg-crema/15 text-crema ring-1 ring-crema/40 transition-colors hover:bg-crema/25"
               onClick={() => {
                 navigator.clipboard.writeText(window.location.href);
                 setCopied(true);
+                setTimeout(() => setCopied(false), 2200);
               }}
             >
-              {copied ? "¡Link copiado!" : "Compartir"}
+              <Icon name={copied ? "tick" : "share"} size={18} /> {copied ? "¡Link copiado!" : "Compartir"}
             </button>
           </div>
           <details className="text-sm text-crema/70"><summary className="cursor-pointer">Detalle técnico</summary><p className="mt-1 font-mono text-xs break-all">{hash}</p></details>
