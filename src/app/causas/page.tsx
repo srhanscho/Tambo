@@ -18,7 +18,7 @@ export default function Causas() {
   return (
     <div className="vista-amplia space-y-4">
       <h1 className="h-screen-title">Causas</h1>
-      <input className="input" placeholder="Busca por causa, organización o municipio" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input className="input" aria-label="Buscar causas" placeholder="Busca por causa, organización o municipio" value={q} onChange={(e) => setQ(e.target.value)} />
       <Link href="/mapa" className="flex h-11 items-center gap-1.5 text-sm font-bold">
         <Icon name="pin" size={16} /> Ver en el mapa del Atlántico <Icon name="right" size={16} />
       </Link>

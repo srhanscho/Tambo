@@ -96,8 +96,8 @@ function NewCampaign({ orgSlug }: { orgSlug: string }) {
   return (
     <div className="card grid gap-6">
       <div className="space-y-3">
-        <input className="input font-bold" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Nombre del proyecto" />
-        <textarea className="input min-h-20" value={desc} onChange={(e) => setDesc(e.target.value)} />
+        <input className="input font-bold" aria-label="Nombre del proyecto" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Nombre del proyecto" />
+        <textarea className="input min-h-20" aria-label="Descripción del proyecto" value={desc} onChange={(e) => setDesc(e.target.value)} />
         <label className="block text-sm font-semibold">
           Meta (COP)
           <input className="input mt-1" type="number" value={goal} onChange={(e) => setGoal(Number(e.target.value))} />
@@ -105,8 +105,8 @@ function NewCampaign({ orgSlug }: { orgSlug: string }) {
         <p className="text-sm font-bold">Etapas de entrega</p>
         {ms.map((m, i) => (
           <div key={i} className="grid grid-cols-[1fr_140px] gap-2">
-            <input className="input text-sm" value={m.title} onChange={(e) => setMs(ms.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
-            <input className="input text-sm" type="number" value={m.amountCop} onChange={(e) => setMs(ms.map((x, j) => (j === i ? { ...x, amountCop: Number(e.target.value) } : x)))} />
+            <input className="input text-sm" aria-label={`Nombre de la etapa ${i + 1}`} value={m.title} onChange={(e) => setMs(ms.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} />
+            <input className="input text-sm" type="number" aria-label={`Monto de la etapa ${i + 1} en COP`} value={m.amountCop} onChange={(e) => setMs(ms.map((x, j) => (j === i ? { ...x, amountCop: Number(e.target.value) } : x)))} />
           </div>
         ))}
         <p className={`text-sm ${sum === goal ? "text-noche" : "text-coral"}`}>
@@ -120,7 +120,7 @@ function NewCampaign({ orgSlug }: { orgSlug: string }) {
       <div className="space-y-3 rounded-3xl bg-noche p-4 text-crema">
         <p className="font-display text-xl font-bold">🤖 {BRAND.assistant}</p>
         <p className="text-sm text-crema/80">Cuéntale qué necesitas y él te arma las etapas.</p>
-        <input className="input text-noche" value={item} onChange={(e) => setItem(e.target.value)} />
+        <input className="input text-noche" aria-label="Qué necesita tu proyecto" value={item} onChange={(e) => setItem(e.target.value)} />
         <button
           className="btn-mango w-full text-sm"
           onClick={() => {

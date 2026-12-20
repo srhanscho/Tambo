@@ -416,7 +416,7 @@ function CampaignCard({ p, orgName, busy, onApprove, onReject }: { p: Project; o
         <button className="btn-primary w-full" disabled={busy} onClick={onApprove}>
           {busy ? "Abriendo escrow…" : "Aprobar y abrir escrow"}
         </button>
-        <input className="input text-sm" placeholder="Ajuste que pides (opcional)" value={note} onChange={(e) => setNote(e.target.value)} />
+        <input className="input text-sm" aria-label="Ajuste que pides (opcional)" placeholder="Ajuste que pides (opcional)" value={note} onChange={(e) => setNote(e.target.value)} />
         <button className="btn-ghost w-full" onClick={() => onReject(note || "Revisar presupuesto")}>Pedir ajustes</button>
       </div>
     </div>

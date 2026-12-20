@@ -97,8 +97,8 @@ export function EvidenceUploader({ project, idx }: { project: Project; idx: numb
         </div>
       )}
       <div className="grid gap-2">
-        <input className="input text-sm" type="file" accept="image/*,application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} />
-        <input className="input text-sm" type="number" value={amount} onChange={(e) => setAmount(Number(e.target.value))} title="Monto de la factura" />
+        <input className="input text-sm" aria-label="Foto o PDF de la factura" type="file" accept="image/*,application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+        <input className="input text-sm" type="number" value={amount} onChange={(e) => setAmount(Number(e.target.value))} title="Monto de la factura" aria-label="Monto de la factura en COP" />
         <button className="btn-primary text-sm" disabled={!file || busy} onClick={send}>
           {busy ? "Enviando…" : "Enviar soporte"}
         </button>
