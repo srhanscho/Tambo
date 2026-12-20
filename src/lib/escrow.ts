@@ -1,6 +1,7 @@
 "use client";
-// Acciones de alto nivel del escrow. Si hay wallet conectada y API key de Trustless Work,
-// todo pasa en la testnet de Stellar. Si no, se simula con hashes de prueba para poder hacer el demo.
+// Acciones de alto nivel del escrow. Con API key de Trustless Work todo pasa en la testnet de Stellar,
+// y si falta algo (la wallet, la red) es un error: nunca se simula en silencio.
+// Solo se simula sin API key o en las causas de ejemplo, que no tienen contrato, y siempre se dice por qué.
 import { tw, twEnabled } from "./trustless/client";
 import { signXdr, currentAddress } from "./stellar/wallet";
 import { STELLAR } from "./stellar/config";
@@ -9,27 +10,54 @@ import { copToUsd } from "./format";
 import type { Milestone, MilestoneStatus, Project } from "./types";
 import type { GetEscrowsFromIndexerResponse } from "@trustless-work/escrow/types";
 
-export type Mode = { real: boolean; address: string; reason?: string };
+export type Mode = { real: boolean; configured: boolean; address: string; reason?: string };
+
+export const FALTA_WALLET = "Conecta tu wallet en Perfil para firmar en Stellar Testnet.";
+export const FALTA_API_KEY = "Falta TRUSTLESS_WORK_API_KEY en el servidor: el escrow corre en modo de prueba.";
+export const CAUSA_DE_EJEMPLO = "Esta causa es de ejemplo: no tiene contrato en Stellar.";
 
 export async function getMode(): Promise<Mode> {
   const address = currentAddress();
-  if (!address) return { real: false, address, reason: "Conecta tu wallet para firmar en testnet." };
-  if (!(await twEnabled())) return { real: false, address, reason: "Falta TRUSTLESS_WORK_API_KEY en el servidor." };
-  return { real: true, address };
+  if (!(await twEnabled())) return { real: false, configured: false, address, reason: FALTA_API_KEY };
+  if (!address) return { real: false, configured: true, address, reason: FALTA_WALLET };
+  return { real: true, configured: true, address };
 }
+
+/**
+ * Modo para actuar sobre una causa. Si tiene contrato, la acción es real o falla:
+ * simularla dejaría en la app un movimiento que el escrow nunca tuvo.
+ */
+async function modeFor(p: Project): Promise<Mode & { contractId: string }> {
+  if (!p.contractId) return { real: false, configured: false, address: currentAddress(), reason: CAUSA_DE_EJEMPLO, contractId: "" };
+  const mode = await getMode();
+  if (!mode.real) throw new Error(mode.reason);
+  return { ...mode, contractId: p.contractId };
+}
+
+export type ActionResult = { txHash: string; simulated: boolean; reason?: string };
+
+const simulate = async (seed: string, reason?: string): Promise<ActionResult> => ({
+  txHash: await fakeTxHash(seed),
+  simulated: true,
+  reason,
+});
 
 async function signAndSend(unsigned?: string) {
   if (!unsigned) throw new Error("Trustless Work no devolvió la transacción para firmar.");
   const { signed, hash } = await signXdr(unsigned);
   const res = await tw.send(signed);
+  if (res.status === "FAILED") throw new Error(res.message || "Stellar rechazó la transacción.");
   return { hash, res };
 }
 
-export async function deployEscrow(p: Project, orgWallet?: string): Promise<{ contractId?: string; txHash: string; simulated: boolean }> {
+export async function deployEscrow(p: Project, orgWallet?: string): Promise<ActionResult & { contractId?: string }> {
   const mode = await getMode();
-  if (!mode.real) return { txHash: await fakeTxHash(p.id), simulated: true };
+  if (!mode.configured) return simulate(p.id, mode.reason);
+  if (!mode.real) throw new Error(mode.reason);
+  // La organización recibe el dinero: sin su cuenta no se puede abrir el escrow a su nombre.
+  if (!orgWallet) throw new Error("La organización todavía no registró su cuenta de Stellar. Debe conectarla en Campaña.");
   const foundation = STELLAR.foundation || mode.address;
-  const org = orgWallet || mode.address;
+  const org = orgWallet;
   const unsigned = await tw.deploy({
     signer: mode.address,
     engagementId: p.id,
@@ -44,25 +72,27 @@ export async function deployEscrow(p: Project, orgWallet?: string): Promise<{ co
       disputeResolver: foundation,
     },
     milestones: p.milestones.map((m) => ({ description: m.title, amount: copToUsd(m.amountCop), receiver: org })),
-    trustline: { symbol: "USDC", address: STELLAR.usdcContract },
+    // Trustless Work identifica el activo por su cuenta emisora (G…), no por el contrato del token (C…).
+    trustline: { symbol: "USDC", address: STELLAR.usdcIssuer },
   });
   const { hash, res } = await signAndSend(unsigned.unsignedTransaction);
+  if (!res.contractId) throw new Error(`Trustless Work no devolvió el contrato del escrow. Revisa la transacción ${hash}.`);
   return { contractId: res.contractId, txHash: hash, simulated: false };
 }
 
 export async function fundEscrow(p: Project, amountUsd: number) {
-  const mode = await getMode();
-  if (!mode.real || !p.contractId) return { txHash: await fakeTxHash(`fund${p.id}${amountUsd}`), simulated: true };
-  const u = await tw.fund({ contractId: p.contractId, amount: amountUsd, signer: mode.address });
+  const mode = await modeFor(p);
+  if (!mode.real) return simulate(`fund${p.id}${amountUsd}`, mode.reason);
+  const u = await tw.fund({ contractId: mode.contractId, amount: amountUsd, signer: mode.address });
   const { hash } = await signAndSend(u.unsignedTransaction);
   return { txHash: hash, simulated: false };
 }
 
 export async function submitEvidence(p: Project, idx: number, evidence: string) {
-  const mode = await getMode();
-  if (!mode.real || !p.contractId) return { txHash: await fakeTxHash(evidence), simulated: true };
+  const mode = await modeFor(p);
+  if (!mode.real) return simulate(evidence, mode.reason);
   const u = await tw.changeStatus({
-    contractId: p.contractId,
+    contractId: mode.contractId,
     milestoneIndex: String(idx),
     newStatus: "completed",
     newEvidence: evidence,
@@ -73,17 +103,17 @@ export async function submitEvidence(p: Project, idx: number, evidence: string) 
 }
 
 export async function approveMilestone(p: Project, idx: number) {
-  const mode = await getMode();
-  if (!mode.real || !p.contractId) return { txHash: await fakeTxHash(`ap${p.id}${idx}`), simulated: true };
-  const u = await tw.approve({ contractId: p.contractId, milestoneIndex: String(idx), approver: mode.address });
+  const mode = await modeFor(p);
+  if (!mode.real) return simulate(`ap${p.id}${idx}`, mode.reason);
+  const u = await tw.approve({ contractId: mode.contractId, milestoneIndex: String(idx), approver: mode.address });
   const { hash } = await signAndSend(u.unsignedTransaction);
   return { txHash: hash, simulated: false };
 }
 
 export async function releaseMilestone(p: Project, idx: number) {
-  const mode = await getMode();
-  if (!mode.real || !p.contractId) return { txHash: await fakeTxHash(`rel${p.id}${idx}`), simulated: true };
-  const u = await tw.release({ contractId: p.contractId, milestoneIndex: String(idx), releaseSigner: mode.address });
+  const mode = await modeFor(p);
+  if (!mode.real) return simulate(`rel${p.id}${idx}`, mode.reason);
+  const u = await tw.release({ contractId: mode.contractId, milestoneIndex: String(idx), releaseSigner: mode.address });
   const { hash } = await signAndSend(u.unsignedTransaction);
   return { txHash: hash, simulated: false };
 }
@@ -169,6 +199,8 @@ export function mergeMilestoneStates(local: Milestone[], remote: EscrowMilestone
   return local.map((m, i) => {
     const r = remote.find((x) => x.index === i);
     if (!r) return m;
+    // La fundación pidió otro soporte: el contrato sigue mostrando el anterior hasta que llegue uno nuevo.
+    if (r.status === "en_revision" && m.rejectedSha && r.evidence === `sha256:${m.rejectedSha}`) return m;
     const status = STATUS_RANK[r.status] > STATUS_RANK[m.status] ? r.status : m.status;
     return status === m.status ? m : { ...m, status };
   });

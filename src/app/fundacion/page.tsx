@@ -13,8 +13,9 @@ import { db, modulesDone, projectTotals, useDB } from "@/lib/store";
 import { cop, usd, usdToCop } from "@/lib/format";
 import { MODULES, type Milestone, type Project } from "@/lib/types";
 import { emitirSello, revocarSello } from "@/lib/stellar/sello";
+import { currentAddress } from "@/lib/stellar/wallet";
 import { STELLAR } from "@/lib/stellar/config";
-import { getMode, approveMilestone, releaseMilestone, deployEscrow } from "@/lib/escrow";
+import { approveMilestone, releaseMilestone, deployEscrow } from "@/lib/escrow";
 import { play, milestonePattern, CANCION } from "@/lib/audio/drums";
 
 type Section = "resumen" | "organizaciones" | "campanas" | "evidencias" | "fondos" | "donantes" | "certificados";
@@ -39,7 +40,7 @@ export default function Admin() {
   const [err, setErr] = useState("");
 
   const pendingCampaigns = d.projects.filter((p) => p.review === "pendiente");
-  const evidence = d.projects.flatMap((p) => p.milestones.map((m, i) => ({ p, m, i }))).filter((x) => x.m.status === "en_revision");
+  const evidence = d.projects.flatMap((p) => p.milestones.map((m, i) => ({ p, m, i }))).filter((x) => x.m.status === "en_revision" || x.m.status === "aprobado");
   const kycPending = d.donations.filter((x) => x.kyc !== "verificado");
   const totals = d.projects.map((p) => {
     const t = projectTotals(d, p.id);
@@ -63,8 +64,8 @@ export default function Admin() {
   }
 
   const issuer = async () => {
-    const mode = await getMode();
-    return mode.address ? STELLAR.foundation || mode.address : null;
+    const address = currentAddress();
+    return address ? STELLAR.foundation || address : null;
   };
 
   return (
@@ -176,7 +177,7 @@ export default function Admin() {
                         ))}
                         <td className="p-3">
                           {o.sello ? (
-                            <Link href={`/sello/${o.slug}`}><Pill icon="seal">Vigente</Pill></Link>
+                            <Link href={`/sello/${o.slug}`}><Pill icon="seal">{o.sello.simulated ? "De ejemplo" : "Vigente"}</Pill></Link>
                           ) : (
                             <span className="text-noche/50">Sin sello</span>
                           )}
@@ -214,7 +215,7 @@ export default function Admin() {
               {pendingCampaigns.map((p) => (
                 <CampaignCard key={p.id} p={p} orgName={d.orgs.find((o) => o.slug === p.orgSlug)?.name} busy={busy === p.id}
                   onApprove={() => run(p.id, async () => {
-                    const r = await deployEscrow(p);
+                    const r = await deployEscrow(p, d.orgs.find((o) => o.slug === p.orgSlug)?.wallet);
                     db.upsertProject({ ...p, review: "aprobada", contractId: r.contractId, deployTx: r.txHash, simulated: r.simulated });
                   })}
                   onReject={(note) => db.upsertProject({ ...p, review: "rechazada", reviewNote: note })}
@@ -228,14 +229,19 @@ export default function Admin() {
               items={evidence.map(({ p, m, i }) => ({ p, m, i, org: d.orgs.find((o) => o.slug === p.orgSlug)?.name || "" }))}
               busyKey={busy}
               onApprove={(p, i) => run(`${p.id}-${i}`, async () => {
-                const a = await approveMilestone(p, i);
+                // Son dos firmas. Se guarda la aprobación apenas pasa, para que un fallo al liberar no obligue a repetirla.
+                let approveTx = p.milestones[i].approveTx;
+                if (p.milestones[i].status !== "aprobado") {
+                  approveTx = (await approveMilestone(p, i)).txHash;
+                  db.upsertProject({ ...p, milestones: p.milestones.map((x, j) => (j === i ? { ...x, status: "aprobado" as const, approveTx } : x)) });
+                }
                 const r = await releaseMilestone(p, i);
-                const milestones = p.milestones.map((x, j) => (j === i ? { ...x, status: "liberado" as const, approveTx: a.txHash, releaseTx: r.txHash } : x));
+                const milestones = p.milestones.map((x, j) => (j === i ? { ...x, status: "liberado" as const, approveTx, releaseTx: r.txHash } : x));
                 db.upsertProject({ ...p, milestones });
                 await play(milestonePattern(i));
                 if (milestones.every((x) => x.status === "liberado")) await play(CANCION);
               })}
-              onReject={(p, i) => db.upsertProject({ ...p, milestones: p.milestones.map((x, j) => (j === i ? { ...x, status: "pendiente" as const, evidence: undefined } : x)) })}
+              onReject={(p, i) => db.upsertProject({ ...p, milestones: p.milestones.map((x, j) => (j === i ? { ...x, status: "pendiente" as const, evidence: undefined, rejectedSha: x.evidence?.sha256 } : x)) })}
             />
           )}
 
@@ -477,9 +483,9 @@ function EvidenceInbox({ items, busyKey, onApprove, onReject }: { items: InboxIt
           </div>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
-          <button className="btn-ghost" disabled={!!busyKey} onClick={() => onReject(cur.p, cur.i)}>Pedir más evidencia</button>
+          <button className="btn-ghost" disabled={!!busyKey || cur.m.status === "aprobado"} onClick={() => onReject(cur.p, cur.i)}>Pedir más evidencia</button>
           <button className="btn-primary border-0 shadow-none" disabled={!!busyKey} onClick={() => onApprove(cur.p, cur.i)}>
-            {busyKey === `${cur.p.id}-${cur.i}` ? "Firmando…" : "Aprobar y liberar"} <Icon name="check" />
+            {busyKey === `${cur.p.id}-${cur.i}` ? "Firmando…" : cur.m.status === "aprobado" ? "Liberar fondos" : "Aprobar y liberar"} <Icon name="check" />
           </button>
         </div>
         {ev && <TxLink hash={ev.txHash} simulated={cur.p.simulated} label="registro de la evidencia" />}

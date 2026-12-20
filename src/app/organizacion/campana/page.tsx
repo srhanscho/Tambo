@@ -4,7 +4,8 @@ import { useState } from "react";
 import { BRAND } from "@/config/brand";
 import { db } from "@/lib/store";
 import type { Project } from "@/lib/types";
-import { cop, slugify } from "@/lib/format";
+import { cop, shortHash, slugify } from "@/lib/format";
+import { useWallet } from "@/lib/stellar/wallet";
 import { suggestCampaign } from "@/lib/compa";
 import { useOrg } from "@/lib/useOrg";
 
@@ -14,6 +15,7 @@ export default function CampanaPage() {
   return (
     <section className="space-y-4">
       <h1 className="title">Campaña</h1>
+      <CuentaReceptora />
       {org.sello ? (
         <NewCampaign key={org.slug} orgSlug={org.slug} />
       ) : (
@@ -23,6 +25,22 @@ export default function CampanaPage() {
         </div>
       )}
     </section>
+  );
+}
+
+/** Cuenta de Stellar a la que el escrow entrega los fondos de la organización. */
+function CuentaReceptora() {
+  const { org } = useOrg();
+  const address = useWallet();
+  return (
+    <div className="card space-y-2 text-sm">
+      <p className="font-bold">Cuenta que recibe los fondos</p>
+      <p>{org.wallet ? <span className="font-mono">{shortHash(org.wallet, 6)}</span> : "Todavía no registras una. Sin ella no se puede abrir un escrow real."}</p>
+      {!address && <Link href="/perfil" className="btn-ghost">Conectar wallet en Perfil</Link>}
+      {address && address !== org.wallet && (
+        <button className="btn-ghost" onClick={() => db.upsertOrg({ ...org, wallet: address })}>Usar {shortHash(address, 6)}</button>
+      )}
+    </div>
   );
 }
 

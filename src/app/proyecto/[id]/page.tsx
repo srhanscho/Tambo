@@ -33,6 +33,7 @@ export default function ProjectPage() {
   const [napa, setNapa] = useState(true);
   const [err, setErr] = useState("");
   const [lastHash, setLastHash] = useState("");
+  const [prueba, setPrueba] = useState(false);
   const [copied, setCopied] = useState(false);
 
   if (!p) return <p>No encontramos esta causa. <Link className="underline" href="/causas">Ver causas</Link></p>;
@@ -40,7 +41,9 @@ export default function ProjectPage() {
   const t = projectTotals(d, p.id);
   const raised = usdToCop(t.raisedUsd);
   const allReleased = p.milestones.every((m) => m.status === "liberado");
-  const napaCop = napa ? NAPA_COP : 0;
+  const real = !!p.contractId;
+  // El escrow real solo recibe el aporte a la causa: la ñapa todavía no tiene cuenta propia en la cadena.
+  const napaCop = napa && !real ? NAPA_COP : 0;
   const ejemplo = p.simulated ? "Ejemplo" : "";
 
   async function confirmar() {
@@ -51,6 +54,7 @@ export default function ProjectPage() {
       const r = await fundEscrow(p!, amountUsd);
       db.addDonation({ id: crypto.randomUUID(), projectId: p!.id, amountUsd, napaUsd: copToUsd(napaCop), txHash: r.txHash, at: new Date().toISOString(), simulated: r.simulated });
       setLastHash(r.txHash);
+      setPrueba(r.simulated);
       donationHit(amountUsd);
       setTimeout(() => setStep("confirmado"), 1400);
     } catch (e) {
@@ -88,7 +92,7 @@ export default function ProjectPage() {
         <div className="space-y-4 text-center">
           {step === "error" ? (
             <>
-              <h1 className="h-screen-title">No pudimos consultar el estado del pago</h1>
+              <h1 className="h-screen-title">No pudimos completar el aporte</h1>
               <p className="text-sm">{err}</p>
             </>
           ) : (
@@ -103,7 +107,7 @@ export default function ProjectPage() {
         </div>
         <div className="mt-auto pt-8">
           <button className="btn-primary w-full border-0 shadow-none" onClick={step === "error" ? confirmar : () => router.push("/mi-ritmo")}>
-            {step === "error" ? "Volver a consultar" : "Consultar estado"} <Icon name="refresh" />
+            {step === "error" ? "Intentar de nuevo" : "Consultar estado"} <Icon name="refresh" />
           </button>
         </div>
       </div>
@@ -114,7 +118,7 @@ export default function ProjectPage() {
     return (
       <div className="paso-aporte flex min-h-[calc(100vh-170px)] flex-col lg:min-h-0 lg:w-full lg:max-w-lg lg:rounded-3xl lg:bg-white lg:p-6 lg:shadow-lg">
         <div className="flex items-center justify-between">
-          <Pill icon="check">Aporte confirmado</Pill>
+          <Pill icon="check">{prueba ? "Aporte de prueba" : "Aporte confirmado en Stellar"}</Pill>
           <CircleButton icon="close" label="Cerrar" onClick={() => setStep("ver")} />
         </div>
         <div className="mt-7 text-center">
@@ -161,7 +165,7 @@ export default function ProjectPage() {
         <p className="mt-2.5 font-bold">{org?.name}</p>
         {org?.sello && (
           <Link href={`/sello/${org.slug}`} className="mt-1.5 inline-block">
-            <Pill icon="seal">Sello Renova verificado</Pill>
+            <Pill icon="seal">{org.sello.simulated ? "Sello Renova de ejemplo" : "Sello Renova verificado"}</Pill>
           </Link>
         )}
         <p className="mt-4 hidden lg:block">{p.description}</p>
@@ -261,7 +265,7 @@ export default function ProjectPage() {
                 </button>
               ))}
             </div>
-            <label className="mt-5 flex items-center justify-between gap-3">
+            {!real && <label className="mt-5 flex items-center justify-between gap-3">
               <span>
                 <b>Ñapa para el fondo común</b>
                 <br />
@@ -271,12 +275,12 @@ export default function ProjectPage() {
               <span className={`flex h-8 w-[52px] shrink-0 rounded-full p-[3px] transition lg:peer-focus-visible:outline-2 lg:peer-focus-visible:outline-offset-2 ${napa ? "justify-end bg-caribe" : "bg-noche/15"}`} aria-hidden="true">
                 <span className="h-[26px] w-[26px] rounded-full bg-noche" />
               </span>
-            </label>
+            </label>}
             <div className="soft-card mt-4 space-y-2 p-4 text-sm">
               <Line a={<b>Resumen</b>} b={`${ejemplo ? "Ejemplo · " : ""}COP`} />
               <Line a="Destinatario" b={org?.name || ""} />
               <Line a="Aporte al proyecto" b={cop(amountCop)} />
-              <Line a="Ñapa" b={cop(napaCop)} />
+              {!real && <Line a="Ñapa" b={cop(napaCop)} />}
               <Line a="Comisiones" b="$0" />
               <hr className="border-noche/15" />
               <div className="text-base">
@@ -284,7 +288,7 @@ export default function ProjectPage() {
               </div>
             </div>
             <p className="mt-4 flex items-center gap-2 text-sm">
-              <Icon name="seal" size={25} /> Tu aporte queda en custodia y se libera al aprobar cada hito.
+              <Icon name="seal" size={25} /> {real ? "Firmas en Stellar Testnet. Tu aporte queda en custodia y se libera al aprobar cada hito." : "Causa de ejemplo: este aporte es de prueba y no mueve fondos en Stellar."}
             </p>
             <button className="btn-primary mt-6 w-full border-0 shadow-none" onClick={confirmar}>
               Confirmar aporte <Icon name="lock" />

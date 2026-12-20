@@ -84,10 +84,7 @@ export const tw = {
 };
 
 export async function twEnabled(): Promise<boolean> {
-  try {
-    const r = await fetch("/api/status");
-    return ((await r.json()) as { trustless: boolean }).trustless;
-  } catch {
-    return false;
-  }
+  // Si no sabemos si hay API key, es un error: asumir que no la hay simularía una acción real.
+  const { trustless } = await request<{ trustless: boolean }>("/api/status", { method: "GET" });
+  return trustless;
 }

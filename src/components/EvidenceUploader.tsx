@@ -53,6 +53,7 @@ export function EvidenceUploader({ project, idx }: { project: Project; idx: numb
           ? {
               ...x,
               status: "en_revision" as const,
+              rejectedSha: undefined,
               evidence: {
                 fileName: file.name,
                 sha256: sha,
@@ -67,7 +68,7 @@ export function EvidenceUploader({ project, idx }: { project: Project; idx: numb
       );
       db.upsertProject({ ...project, milestones });
       if (via === "whatsapp") {
-        push({ from: "bot", text: `✅ Huella guardada en Stellar: ${sha.slice(0, 10)}… La fundación ya la puede revisar.` });
+        push({ from: "bot", text: `${r.simulated ? "🧪 Prueba, sin enviar a Stellar. Huella" : "✅ Huella guardada en Stellar"}: ${sha.slice(0, 10)}… La fundación ya la puede revisar.` });
         push({ from: "bot", text: `🤖 Compa dice: ${compa.message}` });
       }
     } catch (e) {

@@ -52,6 +52,7 @@ export type Milestone = {
   evidence?: Evidence;
   approveTx?: string;
   releaseTx?: string;
+  rejectedSha?: string; // huella del soporte que la fundación devolvió
 };
 
 export type Project = {
