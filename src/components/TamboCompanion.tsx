@@ -58,7 +58,7 @@ export function TamboCompanion() {
   }
 
   return (
-    <div className={`pointer-events-none fixed right-4 ${pos} z-[60] flex items-end gap-2 print:hidden ${lateral}`}>
+    <div className={`pointer-events-none fixed right-4 ${pos} z-[60] flex items-end gap-2 print:hidden max-lg:in-[body:has(.paso-aporte,[role=dialog])]:hidden ${lateral}`}>
       <p
         role="status"
         aria-live="polite"

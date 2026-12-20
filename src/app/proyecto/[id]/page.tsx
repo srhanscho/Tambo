@@ -236,7 +236,7 @@ export default function ProjectPage() {
       {step === "aportar" && (
         <div className="fixed inset-0 z-40 mx-auto max-w-[480px] lg:grid lg:max-w-none lg:place-items-center lg:p-6">
           <button className="absolute inset-0 bg-noche/35" aria-label="Cerrar" onClick={() => setStep("ver")} />
-          <div className="absolute inset-x-0 top-[93px] bottom-0 overflow-y-auto rounded-t-[32px] bg-crema px-6 pt-2 pb-8 lg:relative lg:inset-auto lg:max-h-[calc(100dvh-3rem)] lg:w-full lg:max-w-lg lg:overscroll-contain lg:rounded-[32px] lg:pt-4">
+          <div role="dialog" aria-modal="true" aria-label="Aportar" className="absolute inset-x-0 top-[93px] bottom-0 overflow-y-auto rounded-t-[32px] bg-crema px-6 pt-2 pb-8 lg:relative lg:inset-auto lg:max-h-[calc(100dvh-3rem)] lg:w-full lg:max-w-lg lg:overscroll-contain lg:rounded-[32px] lg:pt-4">
             <div className="mx-auto h-[5px] w-10 rounded-md bg-noche/20 lg:hidden" />
             <div className="mt-2.5 flex items-center justify-between">
               <h1 className="h-screen-title">Aportar</h1>
