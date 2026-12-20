@@ -116,7 +116,7 @@ export default function Admin() {
           <span className="flex items-center gap-1"><Icon name="pin" size={16} /> Atlántico</span>
           <span className="grid h-9 w-9 place-items-center rounded-full bg-white shadow-sm"><Icon name="bell" size={18} /></span>
         </div>
-        <div className="mx-auto max-w-6xl space-y-6 p-6 md:px-10 md:pt-6">
+        <div className="mx-auto max-w-6xl space-y-6 p-6 pb-32 md:px-10 md:pt-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h1 className="h-screen-title">Panel de la fundación</h1>
