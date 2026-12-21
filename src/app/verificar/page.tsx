@@ -11,6 +11,7 @@ import { STELLAR } from "@/lib/stellar/config";
 import { explorerAccount, explorerContract, shortHash } from "@/lib/format";
 import type { Org } from "@/lib/types";
 import { IconoCaribe } from "@/components/Ilustracion";
+import { BuscarRecibo } from "@/components/BuscarRecibo";
 
 // Verificador público: cualquiera escribe el nombre de una organización y Tambó
 // consulta la cuenta de la fundación en Horizon (testnet). No pide wallet ni datos personales.
@@ -98,6 +99,7 @@ export default function VerificarPage() {
           <Link className="btn-ghost" href={`/sello/${picked.slug}`}>Ver ficha del sello</Link>
         </section>
       )}
+      <BuscarRecibo />
     </div>
   );
 }
