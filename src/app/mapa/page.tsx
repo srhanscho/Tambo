@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { useDB } from "@/lib/store";
 import { Mascota } from "@/components/Mascota";
@@ -40,6 +41,10 @@ export default function MapaPage() {
       <div className="card relative h-[62vh] min-h-96 overflow-hidden p-0">
         <MapaAtlantico d={d} beat={beat} onPick={(slug) => tocar(slug)} className="h-full w-full" />
       </div>
+      <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-label2">
+        <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-full border-2 border-dashed border-mango" /> Límite del Atlántico</span>
+        <span className="inline-flex items-center gap-1.5"><Image src="/ilus/tambor-alegre.webp" alt="" width={18} height={18} /> Más grande = más actividad</span>
+      </p>
       <ul className="grid gap-2">
         {d.orgs.map((o) => (
           <li key={o.slug} className="card flex items-center justify-between py-3">
@@ -47,7 +52,12 @@ export default function MapaPage() {
               <p className="font-bold">{o.name}</p>
               <p className="text-xs text-noche/60">{o.municipio} · actividad {activity(o.slug)}</p>
             </div>
-            <Link href={`/sello/${o.slug}`} className="chip">ver</Link>
+            <span className="flex items-center gap-2">
+              <button className="chip" onClick={() => tocar(o.slug)} aria-label={`Tocar el tambor de ${o.name}`}>
+                <Icon name="play" size={13} /> Tocar
+              </button>
+              <Link href={`/sello/${o.slug}`} className="chip">ver</Link>
+            </span>
           </li>
         ))}
       </ul>
