@@ -9,6 +9,7 @@ import { entrarConWallet, salir, useSesion } from "@/lib/auth/client";
 import { ROLE_INFO, isRole, roleStore } from "@/lib/role";
 import { connectWallet, usePollarLogin, useWallet } from "@/lib/stellar/wallet";
 import { shortHash } from "@/lib/format";
+import { IconoCaribe } from "@/components/Ilustracion";
 
 const QUIEN: Record<string, string> = {
   fundacion: "la cuenta administradora del contrato del Sello Renova",
@@ -50,9 +51,13 @@ export default function Entrar() {
   return (
     <div className="mx-auto max-w-md space-y-6 py-4">
       <div className="flex flex-col items-center gap-2 text-center">
-        <div className="relative">
-          <Mascota pose="abraza" size={120} />
-          <SelloTambo size={48} className="absolute -right-3 bottom-0" />
+        <div className="relative flex items-end gap-1">
+          <IconoCaribe nombre="maracas" size={64} className="icono-flota mb-6 -rotate-12" />
+          <div className="relative">
+            <Mascota pose="abraza" size={120} />
+            <SelloTambo size={48} className="absolute -right-3 bottom-0" />
+          </div>
+          <IconoCaribe nombre="sombrero-vueltiao" size={64} className="icono-flota mb-6 rotate-12" />
         </div>
         <h1 className="title">Entrar a Tambó</h1>
         <p className="text-[15px] text-[var(--color-label2)]">
@@ -111,6 +116,11 @@ export default function Entrar() {
         </p>
       )}
 
+      <div className="flex items-center justify-center gap-6 pt-2" aria-hidden="true">
+        <IconoCaribe nombre="acordeon" size={52} className="icono-flota" />
+        <IconoCaribe nombre="donacion" size={52} className="icono-flota" />
+        <IconoCaribe nombre="planta" size={52} className="icono-flota" />
+      </div>
       <p className="text-center text-[15px]">
         ¿Solo quieres donar? <Link href="/donante" className="font-semibold text-fucsia">Explora las causas sin entrar</Link>
       </p>

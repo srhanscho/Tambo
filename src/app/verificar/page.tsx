@@ -10,6 +10,7 @@ import { contratoActivo, orgSymbol } from "@/lib/stellar/selloContract";
 import { STELLAR } from "@/lib/stellar/config";
 import { explorerAccount, explorerContract, shortHash } from "@/lib/format";
 import type { Org } from "@/lib/types";
+import { IconoCaribe } from "@/components/Ilustracion";
 
 // Verificador público: cualquiera escribe el nombre de una organización y Tambó
 // consulta la cuenta de la fundación en Horizon (testnet). No pide wallet ni datos personales.
@@ -59,7 +60,7 @@ export default function VerificarPage() {
             </button>
           </li>
         ))}
-        {matches.length === 0 && <li className="text-sm text-noche/60">No encontramos esa organización.</li>}
+        {matches.length === 0 && <li className="flex items-center gap-3 text-sm text-noche/60"><IconoCaribe nombre="futbol" size={48} /> No encontramos esa organización.</li>}
       </ul>
 
       {picked && (

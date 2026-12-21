@@ -9,6 +9,7 @@ import { useDB } from "@/lib/store";
 import { verificarOrg, type SelloCheck } from "@/lib/stellar/sello";
 import { explorerAccount } from "@/lib/format";
 import { Icon } from "@/components/Icon";
+import { IconoCaribe } from "@/components/Ilustracion";
 
 export default function SelloPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -25,7 +26,7 @@ export default function SelloPage() {
       <PicoSeal org={org} />
       <Link href={`/impacto/${org.slug}`} className="btn-ghost">Ver el impacto de {org.name}</Link>
       {!org.sello ? (
-        <p className="card">Esta organización todavía no tiene el Sello {BRAND.program}.</p>
+        <p className="card flex items-center gap-3"><IconoCaribe nombre="libro" size={56} className="shrink-0" /> Esta organización todavía no tiene el Sello {BRAND.program}. Está haciendo su formación.</p>
       ) : (
         <div className="card space-y-3 text-sm">
           <p className="font-display text-xl font-bold">Verificación en Stellar</p>

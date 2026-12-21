@@ -7,6 +7,7 @@ import { isPublic, projectTotals, useDB } from "@/lib/store";
 import { cop, usdToCop } from "@/lib/format";
 import { Ilustracion } from "@/components/Ilustracion";
 import { portadaDe } from "@/lib/ilustraciones";
+import { IconoCaribe } from "@/components/Ilustracion";
 
 /** Causas: todas las campañas publicadas, con búsqueda por nombre o municipio. */
 export default function Causas() {
@@ -25,7 +26,7 @@ export default function Causas() {
       </Link>
       {list.length === 0 && (
         <div className="flex flex-col items-center gap-2 py-8 text-center">
-          <Mascota pose="investiga" size={120} />
+          <div className="flex items-end gap-2"><IconoCaribe nombre="sombrero-vueltiao" size={64} className="icono-flota" /><Mascota pose="investiga" size={120} /><IconoCaribe nombre="maracas" size={64} className="icono-flota" /></div>
           <p className="font-semibold">No encontramos causas con ese nombre.</p>
           <p className="text-[15px] text-noche/60">Prueba con el municipio o con otra palabra.</p>
         </div>

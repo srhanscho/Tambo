@@ -7,6 +7,7 @@ import { useDB } from "@/lib/store";
 import { cop, explorerTx, usdToCop } from "@/lib/format";
 import type { Project } from "@/lib/types";
 import { Tambor } from "@/components/Ilustracion";
+import { IconoCaribe } from "@/components/Ilustracion";
 
 type Estado = { label: string; icon: IconName; tone: "mango" | "coral" | "caribe" };
 
@@ -45,7 +46,7 @@ export default function MiRitmo() {
       </div>
       {dons.length === 0 ? (
         <p className="mt-8 flex flex-col items-center gap-3 text-center text-noche/70">
-          <Tambor tipo="alegre" size={140} />
+          <span className="flex items-end gap-2"><IconoCaribe nombre="donacion" size={72} className="icono-flota" /><Tambor tipo="alegre" size={140} /></span>
           Aún no tienes aportes. <Link className="font-bold underline" href="/causas">Explora causas</Link>
         </p>
       ) : (
