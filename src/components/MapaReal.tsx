@@ -1,6 +1,7 @@
 "use client";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
+import { useEffect, useState } from "react";
 import { GeoJSON, MapContainer, Marker, TileLayer, Tooltip } from "react-leaflet";
 import type { Feature, Polygon } from "geojson";
 import atlantico from "@/data/atlantico.json";
@@ -46,9 +47,26 @@ function tambor(tam: number, sonando: boolean, nombre: string) {
 /** Mapa real del Atlántico (teselas de OpenStreetMap, sin llave), delimitado al departamento, con un tambor ilustrado por organización. */
 export default function MapaReal({ d, beat = "", onPick, interactivo = true, className = "" }: { d: DB; beat?: string; onPick?: (slug: string) => void; interactivo?: boolean; className?: string }) {
   const oscuro = useOscuro();
+  // Next guarda la página al navegar y la vuelve a mostrar al ir atrás: los efectos se desmontan y montan,
+  // pero el mapa de Leaflet ya quedó destruido. Una llave nueva en cada montaje crea un mapa limpio.
+  const [montaje, setMontaje] = useState(0);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- reiniciar el mapa al volver a mostrarse
+  useEffect(() => setMontaje((n) => n + 1), []);
   const max = Math.max(1, ...d.orgs.map((o) => actividad(d, o.slug)));
+  // Varias organizaciones en el mismo municipio: se reparten en un círculo pequeño para que no se tapen.
+  const porMunicipio = new Map<string, number>();
+  const posiciones = d.orgs.map((o) => {
+    const [lon, lat] = MUNICIPIOS[o.municipio] || MUNICIPIOS.Barranquilla;
+    const i = porMunicipio.get(o.municipio) ?? 0;
+    porMunicipio.set(o.municipio, i + 1);
+    const ang = i * 2.4;
+    const r = i === 0 ? 0 : 0.018 + i * 0.004;
+    return [lat + Math.sin(ang) * r, lon + Math.cos(ang) * r] as [number, number];
+  });
+  if (montaje === 0) return <div className={`tambo-mapa ${className}`} />;
   return (
     <MapContainer
+      key={montaje}
       bounds={CAJA}
       maxBounds={CAJA}
       maxBoundsViscosity={1}
@@ -77,13 +95,12 @@ export default function MapaReal({ d, beat = "", onPick, interactivo = true, cla
         interactive={false}
         style={{ color: COLORS.mango, weight: 3, dashArray: "6 6", fillColor: COLORS.caribe, fillOpacity: 0.06 }}
       />
-      {d.orgs.map((o) => {
-        const [lon, lat] = MUNICIPIOS[o.municipio] || MUNICIPIOS.Barranquilla;
-        const tam = Math.round(40 + (actividad(d, o.slug) / max) * 26);
+      {d.orgs.map((o, i) => {
+        const tam = Math.round(24 + (actividad(d, o.slug) / max) * 12);
         return (
           <Marker
             key={o.slug}
-            position={[lat, lon]}
+            position={posiciones[i]}
             icon={tambor(tam, beat === o.slug, o.name)}
             keyboard={interactivo}
             title={o.name}
