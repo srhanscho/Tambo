@@ -2,6 +2,13 @@ import Link from "next/link";
 import { Mascota } from "@/components/Mascota";
 import { IconoCaribe, Tambor } from "@/components/Ilustracion";
 
+const ATAJOS = [
+  { href: "/causas", label: "Causas" },
+  { href: "/mapa", label: "Mapa del Atlántico" },
+  { href: "/mi-ritmo", label: "Mi ritmo" },
+  { href: "/verificar", label: "Verificar un recibo o Sello" },
+];
+
 /** Ruta que no existe: en español y con un camino de vuelta, en vez de la página genérica en inglés. */
 export default function NoEncontrada() {
   return (
@@ -13,12 +20,20 @@ export default function NoEncontrada() {
       </div>
       <h1 className="h-screen-title">No encontramos esta página</h1>
       <p className="max-w-sm text-noche/70">
-        Puede que el enlace esté incompleto o que la página ya no exista. Desde el inicio puedes seguir explorando las causas.
+        Puede que el enlace esté incompleto o que la página ya no exista. Desde aquí puedes volver a la app o ir directo a una de estas pantallas.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
-        <Link href="/" className="btn-primary">Ir al inicio</Link>
-        <Link href="/causas" className="btn-ghost">Ver causas</Link>
+        <Link href="/app" className="btn-primary">Abrir la app</Link>
+        {/* La landing es una página estática fuera de Next: necesita una carga completa. */}
+        <a href="/" className="btn-ghost">Conocer Tambó</a>
       </div>
+      <nav aria-label="Otras pantallas">
+        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
+          {ATAJOS.map((a) => (
+            <li key={a.href}><Link href={a.href} className="font-bold underline">{a.label}</Link></li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }
