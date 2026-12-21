@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Cargando } from "@/components/Cargando";
 import { BRAND } from "@/config/brand";
 
 export const metadata: Metadata = {
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 
 // useSearchParams necesita un límite de Suspense para que la página se pueda prerenderizar.
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <Suspense fallback={<p className="text-label2">Buscando causas…</p>}>{children}</Suspense>;
+  return <Suspense fallback={<Cargando>Buscando causas…</Cargando>}>{children}</Suspense>;
 }

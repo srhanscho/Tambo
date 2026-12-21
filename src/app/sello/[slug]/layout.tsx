@@ -1,5 +1,6 @@
 import { Suspense } from "react";
+import { Cargando } from "@/components/Cargando";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <Suspense fallback={<p className="text-noche/60">Cargando…</p>}>{children}</Suspense>;
+  return <Suspense fallback={<Cargando>Buscando el Sello…</Cargando>}>{children}</Suspense>;
 }
