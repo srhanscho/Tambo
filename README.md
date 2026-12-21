@@ -1,5 +1,18 @@
 # 🥁 Tambó · Cada peso donado suena
 
+> ## 🌐 Demo en vivo: [tambo-sand.vercel.app](https://tambo-sand.vercel.app)
+>
+> **App: [tambo-sand.vercel.app/app](https://tambo-sand.vercel.app/app)**
+
+| Para ver | Enlace |
+| --- | --- |
+| Causas que reciben aportes | <https://tambo-sand.vercel.app/causas> |
+| Mapa del Atlántico, un tambor por organización | <https://tambo-sand.vercel.app/mapa> |
+| Verificar un Sello o un recibo en Stellar | <https://tambo-sand.vercel.app/verificar> |
+| Contrato del Sello Renova en testnet | [stellar.expert](https://stellar.expert/explorer/testnet/contract/CC4BCIDWHJRKJD3NQWJIEIW6LLZRTKRGAT3FXV33DM2ZITUDJPBHPJN5) |
+
+No hace falta instalar nada ni tener wallet para recorrer las causas, el mapa y la verificación.
+
 Reto **Bloque Solidario** con **Reciclando Sonrisas** (programa Renova) · QuillaBlocks · Barranquilla, 19 de diciembre de 2026.
 
 Tambó lleva a una organización comunitaria del Atlántico desde su fortalecimiento hasta recibir fondos, con cada donación protegida en un **escrow multi-hito sobre Stellar (Trustless Work)**. Y lo hace con identidad caribe: **la transparencia se escucha**.
