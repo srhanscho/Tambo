@@ -2,6 +2,7 @@
 import { Mascota } from "@/components/Mascota";
 import Link from "next/link";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Icon, Pill } from "@/components/Icon";
 import { isPublic, projectTotals, useDB } from "@/lib/store";
 import { cop, usdToCop } from "@/lib/format";
@@ -12,7 +13,9 @@ import { IconoCaribe } from "@/components/Ilustracion";
 /** Causas: todas las campañas publicadas, con búsqueda por nombre o municipio. */
 export default function Causas() {
   const d = useDB();
-  const [q, setQ] = useState("");
+  // La búsqueda se puede compartir como enlace: /causas?q=soledad
+  const params = useSearchParams();
+  const [q, setQ] = useState(() => params.get("q") ?? "");
   const list = d.projects.filter(isPublic).filter((p) => {
     const org = d.orgs.find((o) => o.slug === p.orgSlug);
     return `${p.title} ${org?.name} ${org?.municipio}`.toLowerCase().includes(q.toLowerCase());
