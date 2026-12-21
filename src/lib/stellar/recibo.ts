@@ -36,3 +36,12 @@ export function montosRecibo(don: { amountUsd: number; napaUsd: number; amountCo
   const napaCop = don.napaCop ?? Math.round(don.napaUsd * tasa);
   return { tasa, aporteCop, napaCop, totalCop: aporteCop + napaCop, totalUsd: Math.round((don.amountUsd + don.napaUsd) * 100) / 100 };
 }
+
+/**
+ * Saca el hash de una transacción de lo que pegue la persona: el hash solo,
+ * el enlace del recibo, el de verificación o el de stellar.expert.
+ */
+export function hashDesdeTexto(texto: string): string | null {
+  const h = texto.trim().match(/[0-9a-f]{64}/i)?.[0];
+  return h && esHashTx(h) ? h.toLowerCase() : null;
+}

@@ -1,15 +1,15 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { esHashTx } from "@/lib/stellar/recibo";
+import { hashDesdeTexto } from "@/lib/stellar/recibo";
 import { Icon } from "./Icon";
 
 /** Pega el hash de una transacción (o el enlace del recibo) y abre su verificación en Stellar. */
 export function BuscarRecibo() {
   const router = useRouter();
   const [valor, setValor] = useState("");
-  const hash = (valor.trim().match(/[0-9a-f]{64}/i)?.[0] ?? "").toLowerCase();
-  const listo = esHashTx(hash);
+  const hash = hashDesdeTexto(valor) ?? "";
+  const listo = hash !== "";
   return (
     <form
       className="card space-y-3"
