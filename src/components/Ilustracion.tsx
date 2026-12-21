@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { ILUS, ilusSrc, type Ilus } from "@/lib/ilustraciones";
+import type { ICONOS_CARIBE } from "@/lib/iconos";
 
 /** Una ilustración de Tambó que llena su contenedor (el contenedor define el alto y el redondeo). */
 export function Ilustracion({ nombre, className = "", decorativa = false, prioridad = false, sizes = "(min-width: 1024px) 50vw, 100vw" }: { nombre: Ilus; className?: string; decorativa?: boolean; prioridad?: boolean; sizes?: string }) {
@@ -26,7 +27,7 @@ export function Tambor({ tipo, size = 120, className = "" }: { tipo: "anillos" |
   return <Image src={`/ilus/tambor-${tipo}.webp`} width={size} height={size} alt="" className={className} />;
 }
 
-export type IconoCaribe = "acordeon" | "donacion" | "futbol" | "libro" | "maracas" | "planta" | "sombrero-vueltiao" | "flauta-de-millo" | "grupo-de-millo" | "guache" | "maraca" | "tambor-alegre" | "tambor-llamador" | "tambora";
+export type IconoCaribe = (typeof ICONOS_CARIBE)[number];
 
 /** Iconos ilustrados del Caribe (256 px), para la entrada y los estados vacíos. */
 export function IconoCaribe({ nombre, size = 72, className = "" }: { nombre: IconoCaribe; size?: number; className?: string }) {
