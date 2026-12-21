@@ -58,7 +58,7 @@ No contiene datos personales reales.
 
 ## Verificar el sello en la cadena
 
-- Explorador: <https://stellar.expert/explorer/testnet/contract/CBYKZJYODPGFE5ADH47YTL4TDVWP64EVGHD6CN6APFPJ465VP43HZ2IO>
+- Explorador: <https://stellar.expert/explorer/testnet/contract/CC4BCIDWHJRKJD3NQWJIEIW6LLZRTKRGAT3FXV33DM2ZITUDJPBHPJN5>
 - O por código: `verificarSello("org1")` en `src/lib/sello.ts` (RPC de testnet).
 
 ## Agente de pruebas (recorre toda la app)

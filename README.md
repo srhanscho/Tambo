@@ -44,7 +44,19 @@ Tambó lleva a una organización comunitaria del Atlántico desde su fortalecimi
 - **Mapa real** (`/mapa`): Leaflet con teselas de OpenStreetMap, limitado al Atlántico con el contorno del DANE 2018; cada organización es un tambor ilustrado que suena.
 - **Modo oscuro**: Sistema, Claro u Oscuro en Perfil. Se aplica antes de pintar para evitar el destello.
 - Detalle del flujo de ingreso, roles y verificación: [docs/acceso-y-verificacion.md](docs/acceso-y-verificacion.md).
-- **Sin emojis**: iconos de línea propios y siete iconos ilustrados del Caribe en la entrada y los estados vacíos.
+- **Sin emojis**: iconos de línea propios y catorce iconos ilustrados del Caribe, siete de ellos del grupo de millo ([docs/iconos.md](docs/iconos.md)).
+
+## Rutas principales
+
+| Ruta | Qué muestra |
+| --- | --- |
+| `/` | Landing de presentación (página estática en `public/landing`, servida con un `rewrite` de `next.config.ts`) |
+| `/app` | Entrada de la app: abre la última vista usada o `/bienvenida` la primera vez |
+| `/donante`, `/causas`, `/mapa`, `/mi-ritmo` | Vista del donante, pública |
+| `/verificar`, `/verificar/recibo/[hash]` | Comprobar un Sello o un recibo en Stellar, sin wallet |
+| `/organizacion`, `/fundacion` | Vistas protegidas: piden firmar con una wallet autorizada |
+
+La landing y la app comparten dominio pero no código: un enlace de la app hacia `/` necesita una carga completa.
 
 ## Sello Renova en la cadena (Soroban)
 
@@ -86,6 +98,7 @@ Las llaves secretas quedan en `.env.seed` (gitignored); el script imprime solo l
 - [`docs/como-correr.md`](docs/como-correr.md) — instalar, compilar y desplegar el contrato.
 - [`docs/reglas-privacidad.md`](docs/reglas-privacidad.md) — qué sí y qué no va a la cadena.
 - [`docs/guion-video.md`](docs/guion-video.md) — guion del demo de 2 minutos.
+- [`docs/iconos.md`](docs/iconos.md) — iconos ilustrados, dónde se usan y cómo agregar uno.
 
 ## Estructura (para repartir el trabajo)
 
@@ -103,7 +116,7 @@ src/lib/escrow.ts           acciones del escrow con modo demo de respaldo
 src/lib/compa.ts            reglas del asistente Compa
 src/lib/store.ts, seed.ts   estado local del demo y datos de ejemplo
 src/components/             Tambor SVG, placa de picó, partitura de ritmo, subida de evidencia
-src/app/                    páginas: /, /proyecto, /ritmo, /organizacion, /fundacion, /sello, /certificado, /mapa
+src/app/                    páginas: /app, /proyecto, /ritmo, /organizacion, /fundacion, /sello, /certificado, /mapa
 ```
 
 ## Stack

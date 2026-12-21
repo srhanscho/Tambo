@@ -34,7 +34,7 @@ flowchart TD
 ## Dónde vive cada pieza
 
 - **Sello Renova** — contrato Soroban en `contracts/sello-renova`:
-  `CBYKZJYODPGFE5ADH47YTL4TDVWP64EVGHD6CN6APFPJ465VP43HZ2IO` (testnet).
+  `CC4BCIDWHJRKJD3NQWJIEIW6LLZRTKRGAT3FXV33DM2ZITUDJPBHPJN5` (testnet).
   `initialize(admin)`, `emitir(org_id)`, `revocar(org_id)`, `verificar(org_id) -> bool`.
   Emitir/revocar exige `admin.require_auth()` (solo la fundación) y publica el evento `SelloCambio`.
 - **Escrow multi-hito** — API de Trustless Work vía proxy `/api/tw` (la API key nunca llega al navegador);
