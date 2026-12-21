@@ -6,7 +6,7 @@ import { useDB } from "@/lib/store";
 import { Mascota } from "@/components/Mascota";
 import { hit } from "@/lib/audio/drums";
 import { actividad, MapaAtlantico } from "@/components/MapaAtlantico";
-import { Ilustracion } from "@/components/Ilustracion";
+import { IconoCaribe, Ilustracion } from "@/components/Ilustracion";
 import { Icon } from "@/components/Icon";
 
 export default function MapaPage() {
@@ -45,9 +45,11 @@ export default function MapaPage() {
           <h1 className="font-display text-4xl font-bold">El Atlántico sonando</h1>
           <p className="text-noche/70">Cada organización es un tambor en su municipio. Las que tienen más actividad suenan más fuerte.</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+        <IconoCaribe nombre="tambor-llamador" size={56} className="icono-flota -rotate-6" />
         <Mascota pose="investiga" size={112} />
-        <button className="btn-primary" onClick={tocarTodo}><Icon name="music" size={18} /> Tocar el mapa</button>
+        <IconoCaribe nombre="guache" size={48} className="icono-flota hidden rotate-12 sm:block" />
+        <button className="btn-primary whitespace-nowrap" onClick={tocarTodo}><Icon name="music" size={18} /> Tocar el mapa</button>
         </div>
       </div>
       <div className="card relative h-[62vh] min-h-96 overflow-hidden p-0">

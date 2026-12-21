@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Mascota } from "@/components/Mascota";
-import { Tambor } from "@/components/Ilustracion";
+import { IconoCaribe, Tambor } from "@/components/Ilustracion";
 
 /** Ruta que no existe: en español y con un camino de vuelta, en vez de la página genérica en inglés. */
 export default function NoEncontrada() {
@@ -9,6 +9,7 @@ export default function NoEncontrada() {
       <div className="relative">
         <Tambor tipo="alegre" size={150} className="opacity-90" />
         <Mascota pose="investiga" size={96} className="absolute -right-10 bottom-0" />
+        <IconoCaribe nombre="flauta-de-millo" size={64} className="icono-flota absolute -left-12 top-2 -rotate-12" />
       </div>
       <h1 className="h-screen-title">No encontramos esta página</h1>
       <p className="max-w-sm text-noche/70">

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BRAND } from "@/config/brand";
 import { RhythmGrid } from "@/components/RhythmGrid";
 import { Mascota } from "@/components/Mascota";
+import { IconoCaribe } from "@/components/Ilustracion";
 import { TxLink } from "@/components/TxLink";
 import { ritmoFromHash } from "@/lib/audio/ritmo";
 import { play, stopAll } from "@/lib/audio/drums";
@@ -35,7 +36,7 @@ export default function RitmoPage() {
               <p className="font-display text-3xl font-bold">{don ? `Tu aporte de ${usd(don.amountUsd)} tiene su ritmo` : "El ritmo de esta transacción"}</p>
               {project && <p className="text-crema/70">para “{project.title}”</p>}
             </div>
-            <div className="flex flex-col items-center gap-1"><Mascota pose="baila" size={112} /><span className="rounded-2xl bg-mango px-3 py-1 font-display font-bold text-noche">{pattern.bpm} BPM</span></div>
+            <div className="flex flex-col items-center gap-1"><span className="flex items-end"><IconoCaribe nombre="maraca" size={44} className="icono-flota -rotate-12" /><Mascota pose="baila" size={112} /><IconoCaribe nombre="tambor-alegre" size={48} className="icono-flota rotate-6" /></span><span className="rounded-2xl bg-mango px-3 py-1 font-display font-bold text-noche">{pattern.bpm} BPM</span></div>
           </div>
           <div className="rounded-2xl bg-crema p-4">
             <RhythmGrid pattern={pattern} active={step} />

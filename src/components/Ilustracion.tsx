@@ -26,7 +26,7 @@ export function Tambor({ tipo, size = 120, className = "" }: { tipo: "anillos" |
   return <Image src={`/ilus/tambor-${tipo}.webp`} width={size} height={size} alt="" className={className} />;
 }
 
-export type IconoCaribe = "acordeon" | "donacion" | "futbol" | "libro" | "maracas" | "planta" | "sombrero-vueltiao";
+export type IconoCaribe = "acordeon" | "donacion" | "futbol" | "libro" | "maracas" | "planta" | "sombrero-vueltiao" | "flauta-de-millo" | "grupo-de-millo" | "guache" | "maraca" | "tambor-alegre" | "tambor-llamador" | "tambora";
 
 /** Iconos ilustrados del Caribe (256 px), para la entrada y los estados vacíos. */
 export function IconoCaribe({ nombre, size = 72, className = "" }: { nombre: IconoCaribe; size?: number; className?: string }) {

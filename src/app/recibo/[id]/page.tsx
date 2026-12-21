@@ -6,7 +6,7 @@ import { BRAND } from "@/config/brand";
 import { RitmoBars } from "@/components/RitmoBars";
 import { useDB } from "@/lib/store";
 import { cop, explorerTx, shortHash, usd } from "@/lib/format";
-import { Ilustracion, SelloTambo } from "@/components/Ilustracion";
+import { IconoCaribe, Ilustracion, SelloTambo } from "@/components/Ilustracion";
 import { Mascota } from "@/components/Mascota";
 import { Icon } from "@/components/Icon";
 import { QR } from "@/components/QR";
@@ -75,7 +75,7 @@ export default function ReciboPage() {
               <p className="font-display text-xs font-bold tracking-[0.3em] text-mango uppercase">{BRAND.name} · Recibo</p>
               <p className="font-mono text-sm text-crema/80">#{numero}</p>
             </div>
-            <Mascota pose="celebra" size={92} className="recibo-mascota -mb-3" />
+            <span className="flex items-end"><IconoCaribe nombre="maraca" size={40} className="icono-flota -rotate-12" /><Mascota pose="celebra" size={92} className="recibo-mascota -mb-3" /></span>
           </div>
         </header>
 

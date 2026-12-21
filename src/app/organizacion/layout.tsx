@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 import { Mascota } from "@/components/Mascota";
 import { ModeBadge } from "@/components/ModeBadge";
-import { Ilustracion } from "@/components/Ilustracion";
+import { IconoCaribe, Ilustracion } from "@/components/Ilustracion";
 import { SesionBox } from "@/components/RoleSwitch";
 import { useSesion } from "@/lib/auth/client";
 import { orgStore, useOrg } from "@/lib/useOrg";
@@ -26,7 +26,7 @@ export default function OrgLayout({ children }: { children: React.ReactNode }) {
           <h1 className="font-display text-[28px] leading-8 font-bold tracking-[-0.02em]">{org.name}</h1>
           <ModeBadge />
         </div>
-        <Mascota pose={org.sello ? "corre" : "lee"} size={96} alt="" />
+        <span className="flex shrink-0 items-end"><IconoCaribe nombre="tambor-llamador" size={48} className="icono-flota hidden -rotate-6 sm:block" /><Mascota pose={org.sello ? "corre" : "lee"} size={96} alt="" /></span>
       </header>
       <SesionBox className="lg:hidden" />
       {children}

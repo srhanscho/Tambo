@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EvidenceUploader } from "@/components/EvidenceUploader";
 import { MilestoneList } from "@/components/MilestoneList";
 import { useOrg } from "@/lib/useOrg";
+import { IconoCaribe } from "@/components/Ilustracion";
 
 /** Soportes de uso de los fondos, por etapa. */
 export default function EvidenciasPage() {
@@ -13,7 +14,7 @@ export default function EvidenciasPage() {
       <p className="text-sm text-noche/70">Sube la factura o la foto de cada etapa. La fundación la revisa y libera los fondos.</p>
       {projects.length === 0 && (
         <div className="card space-y-3">
-          <p>Todavía no tienes campañas para documentar.</p>
+          <p className="flex items-center gap-3"><IconoCaribe nombre="tambora" size={56} className="icono-flota shrink-0" /> Todavía no tienes campañas para documentar.</p>
           <Link href="/organizacion/campana" className="btn-ghost">Ir a Campaña</Link>
         </div>
       )}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { BRAND } from "@/config/brand";
 import { Mascota } from "@/components/Mascota";
+import { IconoCaribe } from "@/components/Ilustracion";
 import { RitmoBars } from "@/components/RitmoBars";
 import { Icon } from "@/components/Icon";
 import { EstadoRecibo, useEstadoRecibo } from "@/components/EstadoRecibo";
@@ -23,7 +24,7 @@ export default function VerificarReciboPage() {
   return (
     <div className="mx-auto max-w-[440px] space-y-5">
       <div className="flex items-center gap-3">
-        <Mascota pose={check?.estado === "confirmado" ? "celebra" : "investiga"} size={96} />
+        <span className="relative shrink-0"><Mascota pose={check?.estado === "confirmado" ? "celebra" : "investiga"} size={96} /><IconoCaribe nombre="tambora" size={40} className="icono-flota absolute -right-2 -bottom-1" /></span>
         <div>
           <h1 className="title">Verificar recibo</h1>
           <p className="text-sm text-label2">{BRAND.name} consulta la transacción en Stellar testnet. Sin wallet ni datos personales.</p>

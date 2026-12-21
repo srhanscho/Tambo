@@ -5,7 +5,7 @@ import { BRAND } from "@/config/brand";
 import { donationHit } from "@/lib/audio/drums";
 import { RoleCards } from "@/components/RoleSwitch";
 import { Sparkles } from "@/components/Sparkles";
-import { Logo } from "@/components/Ilustracion";
+import { IconoCaribe, Logo } from "@/components/Ilustracion";
 
 /** 01 · Bienvenida: cada persona elige su vista. */
 export default function Bienvenida() {
@@ -18,6 +18,8 @@ export default function Bienvenida() {
         <button className="relative mx-auto my-2 grid h-[212px] w-full place-items-center" onClick={() => donationHit(40)} aria-label="Tocar el tambor">
           <span className="absolute h-[168px] w-[168px] rounded-full bg-mango/20 shadow-[0_0_0_18px_#ffc93c1f]" />
           <Sparkles />
+          <IconoCaribe nombre="grupo-de-millo" size={72} className="icono-flota absolute left-2 bottom-2 -rotate-6 sm:left-10" />
+          <IconoCaribe nombre="flauta-de-millo" size={56} className="icono-flota absolute right-4 top-4 rotate-12 sm:right-12" />
           <Mascota pose="saluda" size={130} className="relative animate-[float_3s_ease-in-out_infinite]" />
         </button>
         <h1 className="h-screen-title">Conoce los proyectos de tu comunidad</h1>
@@ -41,6 +43,11 @@ export default function Bienvenida() {
               <Mascota pose="saluda" size={88} />
             </button>
             <h2 id="elige-vista-pc" className="font-display text-2xl font-bold">¿Cómo quieres entrar?</h2>
+            <span className="ml-auto flex items-end gap-4">
+              <IconoCaribe nombre="flauta-de-millo" size={64} className="icono-flota rotate-12" />
+              <IconoCaribe nombre="grupo-de-millo" size={88} className="icono-flota" />
+              <IconoCaribe nombre="tambor-llamador" size={64} className="icono-flota -rotate-6" />
+            </span>
           </div>
           <RoleCards className="grid grid-cols-3 gap-5" />
         </section>
