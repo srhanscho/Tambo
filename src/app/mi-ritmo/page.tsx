@@ -8,6 +8,8 @@ import { cop, explorerTx, usdToCop } from "@/lib/format";
 import type { Project } from "@/lib/types";
 import { Tambor } from "@/components/Ilustracion";
 import { IconoCaribe } from "@/components/Ilustracion";
+import { montosRecibo } from "@/lib/stellar/recibo";
+import { BRAND } from "@/config/brand";
 
 type Estado = { label: string; icon: IconName; tone: "mango" | "coral" | "caribe" };
 
@@ -25,6 +27,28 @@ export default function MiRitmo() {
   const dons = [...d.donations].sort((a, b) => b.at.localeCompare(a.at));
   const ejemplo = dons.some((x) => x.simulated);
   const total = (list: typeof dons) => cop(usdToCop(list.reduce((sum, x) => sum + x.amountUsd, 0)));
+  // Todos los recibos en un archivo, para guardarlos o compartirlos. Solo montos, fechas y hashes: nada personal.
+  function descargar() {
+    const recibos = dons.map((x) => {
+      const p = d.projects.find((q) => q.id === x.projectId);
+      const m = montosRecibo(x, BRAND.copPerUsd);
+      return {
+        causa: p?.title ?? "",
+        totalCop: m.totalCop,
+        totalUsdc: m.totalUsd,
+        fecha: x.at,
+        transaccion: x.txHash,
+        verificar: `${window.location.origin}/verificar/recibo/${x.txHash}`,
+        prueba: x.simulated,
+      };
+    });
+    const blob = new Blob([JSON.stringify({ tipo: "recibos-tambo", red: "stellar-testnet", recibos }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "mis-recibos-tambo.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
   const documentados = dons.filter((x) => estado(d.projects.find((p) => p.id === x.projectId)).label === "Uso documentado");
   const resumen: { label: string; value: string | number; icon: IconName; bg: string }[] = [
     { label: "Total aportado", value: total(dons), icon: "heart", bg: "bg-mango" },
@@ -38,7 +62,10 @@ export default function MiRitmo() {
           <Tambor tipo="anillos" size={52} className="-rotate-6" />
           <h1 className="h-screen-title">Mi ritmo</h1>
         </div>
-        <CircleButton icon="bell" label="Novedades" onClick={() => router.push("/novedades")} />
+        <div className="flex gap-2">
+          {dons.length > 0 && <CircleButton icon="out" label="Descargar mis recibos" onClick={descargar} />}
+          <CircleButton icon="bell" label="Novedades" onClick={() => router.push("/novedades")} />
+        </div>
       </div>
       <div className="mt-2 flex justify-between text-sm">
         <span>Historial de aportes</span>
