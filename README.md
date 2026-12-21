@@ -30,6 +30,7 @@ Tambó lleva a una organización comunitaria del Atlántico desde su fortalecimi
 - **Recibo verificable** (`/recibo/[id]`): monto en pesos tal como lo eligió la persona, tasa usada, ritmo único y un QR que abre `/verificar/recibo/[hash]`, que consulta la transacción en Horizon testnet. También se verifica pegando el hash en `/verificar`.
 - **Mapa real** (`/mapa`): Leaflet con teselas de OpenStreetMap, limitado al Atlántico con el contorno del DANE 2018; cada organización es un tambor ilustrado que suena.
 - **Modo oscuro**: Sistema, Claro u Oscuro en Perfil. Se aplica antes de pintar para evitar el destello.
+- Detalle del flujo de ingreso, roles y verificación: [docs/acceso-y-verificacion.md](docs/acceso-y-verificacion.md).
 - **Sin emojis**: iconos de línea propios y siete iconos ilustrados del Caribe en la entrada y los estados vacíos.
 
 ## Sello Renova en la cadena (Soroban)
