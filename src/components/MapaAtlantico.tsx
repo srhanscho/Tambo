@@ -1,5 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
+import { SinFallas } from "./SinFallas";
 import type { DB } from "@/lib/types";
 
 // Posiciones aproximadas (lon, lat) de municipios del Atlántico.
@@ -31,7 +32,16 @@ export function actividad(d: DB, slug: string) {
 }
 
 /** Mapa real del Atlántico. Leaflet solo corre en el navegador, así que se carga sin SSR. */
-export const MapaAtlantico = dynamic(() => import("./MapaReal"), {
+const MapaDinamico = dynamic(() => import("./MapaReal"), {
   ssr: false,
   loading: () => <div className="grid h-full min-h-64 w-full animate-pulse place-items-center rounded-[22px] bg-caribe/10 text-sm text-label2">Cargando el mapa…</div>,
 });
+
+/** El mapa nunca tumba la página: si falla, muestra un aviso en su lugar. */
+export function MapaAtlantico(props: React.ComponentProps<typeof MapaDinamico>) {
+  return (
+    <SinFallas fallback={<div className="grid h-full min-h-64 w-full place-items-center rounded-[22px] bg-caribe/10 p-4 text-center text-sm text-label2">El mapa no cargó en este navegador. Las causas siguen abajo.</div>}>
+      <MapaDinamico {...props} />
+    </SinFallas>
+  );
+}
