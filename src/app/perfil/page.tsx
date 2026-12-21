@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BRAND } from "@/config/brand";
@@ -15,6 +14,7 @@ import { useSesion } from "@/lib/auth/client";
 import { roleStore, WELCOME_KEY } from "@/lib/role";
 import { orgStore } from "@/lib/useOrg";
 import { SelectorTema } from "@/components/SelectorTema";
+import { Logo } from "@/components/Ilustracion";
 
 const LINKS: { href: string; icon: IconName; title: string; desc: string }[] = [
   { href: "/verificar", icon: "seal", title: "Verificar un Sello", desc: "Consulta en Stellar si una organización está certificada" },
@@ -108,7 +108,7 @@ export default function Perfil() {
         </ul>
       </section>
       <div className="space-y-2 pt-4 text-center text-sm text-noche/60">
-        <Image src="/logo.svg" alt={BRAND.name} width={96} height={25} className="mx-auto opacity-70" />
+        <Logo width={96} height={25} className="mx-auto opacity-70" />
         <p>{BRAND.slogan} · Stellar Testnet</p>
         <button
           className="underline"

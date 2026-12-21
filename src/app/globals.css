@@ -331,3 +331,28 @@ h3 {
     print-color-adjust: exact;
   }
 }
+
+/* Piezas que cambian según el tema (por ejemplo el logo) */
+.solo-oscuro {
+  display: none !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .solo-claro {
+    display: none !important;
+  }
+  :root:not([data-tema="claro"]) .solo-oscuro {
+    display: revert !important;
+  }
+}
+:root[data-tema="oscuro"] .solo-claro {
+  display: none !important;
+}
+:root[data-tema="oscuro"] .solo-oscuro {
+  display: revert !important;
+}
+/* Iconos del Caribe flotando suave */
+.icono-flota {
+  animation: float 4s ease-in-out infinite;
+}
+.icono-flota:nth-child(2) { animation-delay: -1.3s; }
+.icono-flota:nth-child(3) { animation-delay: -2.6s; }

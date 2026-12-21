@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { BRAND } from "@/config/brand";
@@ -18,6 +17,8 @@ import { STELLAR } from "@/lib/stellar/config";
 import { approveMilestone, releaseMilestone, deployEscrow } from "@/lib/escrow";
 import { play, milestonePattern, CANCION } from "@/lib/audio/drums";
 import { SelloTambo, Tambor } from "@/components/Ilustracion";
+import { Logo } from "@/components/Ilustracion";
+import { IconoCaribe } from "@/components/Ilustracion";
 
 type Section = "resumen" | "organizaciones" | "campanas" | "evidencias" | "fondos" | "donantes" | "certificados";
 const MENU: { key: Section; label: string; icon: IconName }[] = [
@@ -72,7 +73,7 @@ export default function Admin() {
   return (
     <div className="fixed inset-0 z-50 flex overflow-hidden bg-crema">
       <aside className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-noche/10 bg-white p-5 md:flex">
-        <Image src="/logo.svg" alt={BRAND.name} width={112} height={30} />
+        <Logo width={112} height={30} />
         <p className="mt-1 text-sm text-noche/60">Panel de {BRAND.foundation}</p>
         <nav className="mt-8 space-y-1">
           {MENU.map((m) => (
@@ -154,6 +155,7 @@ export default function Admin() {
               {pendingCampaigns.length + evidence.length + kycPending.length === 0 && (
                 <div className="soft-card flex items-center gap-4 p-6">
                   <Mascota pose="duerme" size={128} />
+                  <IconoCaribe nombre="acordeon" size={56} className="icono-flota -ml-6 self-end" />
                   <div>
                     <p className="font-display text-xl font-bold">Sin novedades</p>
                     <p>No hay nada pendiente. Todo al día.</p>
@@ -395,7 +397,12 @@ function Todo({ icon, n, label, onClick }: { icon: IconName; n: number; label: s
 }
 
 function Empty({ text }: { text: string }) {
-  return <p className="soft-card p-6 text-noche/60">{text}</p>;
+  return (
+    <div className="soft-card flex items-center gap-4 p-6 text-noche/60">
+      <IconoCaribe nombre="planta" size={64} className="icono-flota shrink-0" />
+      <p>{text}</p>
+    </div>
+  );
 }
 
 function CampaignCard({ p, orgName, busy, onApprove, onReject }: { p: Project; orgName?: string; busy: boolean; onApprove: () => void; onReject: (note: string) => void }) {

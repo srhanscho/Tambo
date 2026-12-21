@@ -25,3 +25,20 @@ export function SelloTambo({ size = 32, className = "" }: { size?: number; class
 export function Tambor({ tipo, size = 120, className = "" }: { tipo: "anillos" | "alegre"; size?: number; className?: string }) {
   return <Image src={`/ilus/tambor-${tipo}.webp`} width={size} height={size} alt="" className={className} />;
 }
+
+export type IconoCaribe = "acordeon" | "donacion" | "futbol" | "libro" | "maracas" | "planta" | "sombrero-vueltiao";
+
+/** Iconos ilustrados del Caribe (256 px), para la entrada y los estados vacíos. */
+export function IconoCaribe({ nombre, size = 72, className = "" }: { nombre: IconoCaribe; size?: number; className?: string }) {
+  return <Image src={`/iconos/${nombre}.webp`} width={size} height={size} alt="" className={className} />;
+}
+
+/** Logo de Tambó: tinta noche en claro y tinta clara en oscuro, para que siempre se lea. */
+export function Logo({ width, height, className = "", priority = false, alt = "Tambó" }: { width: number; height: number; className?: string; priority?: boolean; alt?: string }) {
+  return (
+    <span className={`block w-fit ${className}`}>
+      <Image src="/logo.svg" alt={alt} width={width} height={height} priority={priority} className="solo-claro" />
+      <Image src="/logo-noche.svg" alt={alt} width={width} height={height} priority={priority} className="solo-oscuro" />
+    </span>
+  );
+}

@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { BRAND } from "@/config/brand";
@@ -17,6 +16,7 @@ import { usePollarLogin, useWallet } from "@/lib/stellar/wallet";
 import { donationHit, play, CANCION } from "@/lib/audio/drums";
 import { Ilustracion } from "@/components/Ilustracion";
 import { portadaDe } from "@/lib/ilustraciones";
+import { Logo } from "@/components/Ilustracion";
 
 type Step = "ver" | "aportar" | "pendiente" | "confirmado" | "error";
 const PRESETS_COP = [10_000, 25_000, 50_000];
@@ -83,7 +83,7 @@ export default function ProjectPage() {
     return (
       <div className="paso-aporte flex min-h-[calc(100vh-170px)] flex-col lg:min-h-0 lg:w-full lg:max-w-lg lg:rounded-3xl lg:bg-white lg:p-6 lg:shadow-lg">
         <div className="flex items-center justify-between">
-          <Image src="/logo.svg" alt={BRAND.name} width={105} height={28} />
+          <Logo width={105} height={28} />
           <CircleButton icon="close" label="Cerrar" onClick={() => setStep("ver")} />
         </div>
         <div className="relative my-12 grid h-[272px] place-items-center">

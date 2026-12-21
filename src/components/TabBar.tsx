@@ -1,12 +1,11 @@
 "use client";
-import Image from "next/image";
 import { useEffect } from "react";
-import { BRAND } from "@/config/brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "./Icon";
 import { SesionBox } from "./RoleSwitch";
 import { ROLE_TABS, roleOfPath, roleStore } from "@/lib/role";
+import { Logo } from "@/components/Ilustracion";
 
 /** Barra de navegación de la vista activa. El panel de la fundación trae su propio menú. */
 export function TabBar() {
@@ -21,7 +20,7 @@ export function TabBar() {
   if (path === "/" || path === "/bienvenida" || path === "/fundacion") return null;
   return (
     <nav aria-label="Principal" className="glass fixed inset-x-0 bottom-0 z-30 mx-auto flex h-[84px] max-w-[480px] justify-around border-t border-[var(--color-separator)] px-3 pt-1.5 pb-[calc(18px+env(safe-area-inset-bottom))] lg:border-t-0 lg:border-r lg:inset-y-0 lg:right-auto lg:h-auto lg:w-56 lg:flex-col lg:justify-start lg:gap-3 lg:overflow-y-auto lg:px-5 lg:py-8">
-      <Image src="/logo.svg" alt={BRAND.name} width={132} height={35} className="mx-auto mb-8 hidden lg:block" />
+      <div className="mb-8 hidden lg:block"><Logo width={132} height={35} className="mx-auto" /></div>
       {ROLE_TABS[role].map((t) => {
         const on = t.match(path);
         return (
