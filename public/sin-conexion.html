@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sin conexión · Tambó</title>
+<style>
+  :root { color-scheme: light dark; --fondo: #fff8e7; --texto: #181337; }
+  @media (prefers-color-scheme: dark) { :root { --fondo: #0f0c24; --texto: #fff8e7; } }
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; box-sizing: border-box; text-align: center; background: var(--fondo); color: var(--texto); font-family: Inter, system-ui, sans-serif; }
+  h1 { margin: 0; font-size: 28px; }
+  p { margin: 0; max-width: 34ch; line-height: 1.5; }
+  button { border: 0; border-radius: 14px; padding: 14px 24px; font: inherit; font-weight: 700; background: #ffc93c; color: #181337; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #00c7bc; outline-offset: 3px; }
+</style>
+</head>
+<body>
+  <img src="/iconos/tambora.webp" width="140" height="140" alt="">
+  <h1>La tambora se quedó sin señal</h1>
+  <p>Esta pantalla no está guardada en tu dispositivo. Revisa la conexión y vuelve a intentarlo.</p>
+  <button type="button" onclick="location.reload()">Reintentar</button>
+  <script>addEventListener("online", () => location.reload());</script>
+</body>
+</html>

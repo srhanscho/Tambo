@@ -1,7 +1,7 @@
 // Service worker de Tambó: guarda la interfaz para abrirla sin señal.
 // Nunca guarda llamadas a /api ni a Stellar: el dinero siempre se consulta en vivo.
-const CACHE = "tambo-v4";
-const SHELL = ["/app", "/donante", "/causas", "/mi-ritmo", "/perfil", "/logo.svg", "/hero-pumarejo.jpg", "/mascota/duerme.png"];
+const CACHE = "tambo-v5";
+const SHELL = ["/app", "/bienvenida", "/donante", "/causas", "/mi-ritmo", "/perfil", "/logo.svg", "/hero-pumarejo.jpg", "/mascota/duerme.png", "/sin-conexion.html", "/iconos/tambora.webp"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -29,6 +29,11 @@ self.addEventListener("fetch", (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(e.request).then((hit) => hit || caches.match("/app"))),
+      .catch(async () => {
+        const hit = await caches.match(e.request);
+        if (hit) return hit;
+        // Solo una navegación recibe la página sin conexión: una imagen que falta no puede responder con HTML.
+        return (e.request.mode === "navigate" && (await caches.match("/sin-conexion.html"))) || Response.error();
+      }),
   );
 });
