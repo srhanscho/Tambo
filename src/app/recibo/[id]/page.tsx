@@ -137,13 +137,22 @@ export default function ReciboPage() {
             </a>
             <button
               className="btn-ghost"
-              onClick={() => {
+              onClick={async () => {
+                // En el celular abre el menú de compartir; en el computador copia el enlace.
+                if (navigator.share) {
+                  try {
+                    await navigator.share({ title: `Recibo ${BRAND.name} #${numero}`, text: `Mi aporte a "${p.title}" tiene su ritmo.`, url: urlVerificar });
+                    return;
+                  } catch {
+                    // Si la persona cancela, seguimos con copiar.
+                  }
+                }
                 navigator.clipboard.writeText(urlVerificar);
                 setCopiado(true);
                 setTimeout(() => setCopiado(false), 2200);
               }}
             >
-              <Icon name={copiado ? "tick" : "share"} size={18} /> {copiado ? "Copiado" : "Copiar enlace"}
+              <Icon name={copiado ? "tick" : "share"} size={18} /> {copiado ? "Copiado" : "Compartir"}
             </button>
             <Link href={`/verificar/recibo/${don.txHash}`} className="btn-ghost">
               <Icon name="seal" size={18} /> Verificar
