@@ -7,6 +7,12 @@ import { Icon } from "@/components/Icon";
 export default function ErrorPantalla({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error(error);
+    // Tras publicar una versión nueva, una pestaña abierta pide piezas que ya no existen.
+    // Recargamos una sola vez para traer la versión actual en vez de quedarnos cargando.
+    if (/ChunkLoadError|Failed to load chunk|Loading chunk/i.test(`${error.name} ${error.message}`) && !sessionStorage.getItem("tambo-recarga")) {
+      sessionStorage.setItem("tambo-recarga", "1");
+      window.location.reload();
+    }
   }, [error]);
   return (
     <div className="mx-auto flex max-w-sm flex-col items-center gap-4 py-16 text-center">
