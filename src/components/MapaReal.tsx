@@ -8,6 +8,7 @@ import type { DB } from "@/lib/types";
 import { COLORS } from "@/config/brand";
 import { useOscuro } from "@/lib/tema";
 import { actividad, MUNICIPIOS } from "./MapaAtlantico";
+import { repartir, tamTambor } from "@/lib/mapa";
 
 const LIMITE = atlantico as unknown as Feature<Polygon>;
 // Caja del departamento con un poco de aire alrededor: el mapa no deja salir de ahí.
@@ -43,18 +44,8 @@ function tambor(tam: number, sonando: boolean, nombre: string) {
   });
 }
 
-/** Varias organizaciones en el mismo municipio se reparten en un círculo pequeño para que no se tapen. */
-function posiciones(d: DB) {
-  const porMunicipio = new Map<string, number>();
-  return d.orgs.map((o) => {
-    const [lon, lat] = MUNICIPIOS[o.municipio] || MUNICIPIOS.Barranquilla;
-    const i = porMunicipio.get(o.municipio) ?? 0;
-    porMunicipio.set(o.municipio, i + 1);
-    const ang = i * 2.4;
-    const r = i === 0 ? 0 : 0.018 + i * 0.004;
-    return L.latLng(lat + Math.sin(ang) * r, lon + Math.cos(ang) * r);
-  });
-}
+/** Posición de cada organización: las que comparten municipio se reparten para no taparse. */
+const posiciones = (d: DB) => repartir(d.orgs.map((o) => o.municipio), (m) => MUNICIPIOS[m] || MUNICIPIOS.Barranquilla).map(([la, lo]) => L.latLng(la, lo));
 
 const escapar = (t: string) => t.replace(/[<>&"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -105,7 +96,7 @@ export default function MapaReal({ d, beat = "", onPick, interactivo = true, cla
       const pos = posiciones(d);
       lista.clear();
       d.orgs.forEach((o, i) => {
-        const tam = Math.round(24 + (actividad(d, o.slug) / max) * 12);
+        const tam = tamTambor(actividad(d, o.slug), max);
         const m = L.marker(pos[i], { icon: tambor(tam, false, o.name), keyboard: interactivo, title: o.name })
           .bindTooltip(`<b>${escapar(o.name)}</b><br/>${escapar(o.municipio)}`, { direction: "top", offset: [0, -tam * 0.7] })
           .on("click", () => onPickRef.current?.(o.slug))
