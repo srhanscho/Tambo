@@ -1,7 +1,7 @@
 // Service worker de Tambó: guarda la interfaz para abrirla sin señal.
 // Nunca guarda llamadas a /api ni a Stellar: el dinero siempre se consulta en vivo.
-const CACHE = "tambo-v3";
-const SHELL = ["/", "/donante", "/causas", "/mi-ritmo", "/perfil", "/logo.svg", "/hero-pumarejo.jpg", "/mascota/duerme.png"];
+const CACHE = "tambo-v4";
+const SHELL = ["/app", "/donante", "/causas", "/mi-ritmo", "/perfil", "/logo.svg", "/hero-pumarejo.jpg", "/mascota/duerme.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -29,6 +29,6 @@ self.addEventListener("fetch", (e) => {
         }
         return res;
       })
-      .catch(() => caches.match(e.request).then((hit) => hit || caches.match("/"))),
+      .catch(() => caches.match(e.request).then((hit) => hit || caches.match("/app"))),
   );
 });

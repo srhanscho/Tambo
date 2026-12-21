@@ -23,7 +23,7 @@ const TIPS: { match: (p: string) => boolean; tip: Tip }[] = [
   { match: (p) => p.startsWith("/mapa") || p.startsWith("/impacto"), tip: { pose: "corre", text: "Así va sonando el Atlántico, municipio por municipio." } },
 ];
 
-const HIDDEN = ["/", "/bienvenida"];
+const HIDDEN = ["/", "/app", "/bienvenida"];
 
 /** Tambó acompaña cada pantalla: aparece, saluda con un consejo y suena si lo tocas. */
 export function TamboCompanion() {
