@@ -23,6 +23,15 @@ Tambó lleva a una organización comunitaria del Atlántico desde su fortalecimi
 | 4. Donación protegida | `/proyecto/[id]`: `fund-escrow` en USDC de testnet. Evidencia → `change-milestone-status`. Fundación → `approve-milestone` + `release-milestone-funds` |
 | 5. Transparencia | Tambor, totales (entró / liberado / en escrow), hashes con enlace a stellar.expert, ritmo único y certificado |
 
+## Acceso, verificación y experiencia
+
+- **Ingreso con firma de wallet** (`/entrar`): el servidor arma un desafío, la wallet lo firma (Pollar o Varial) y recibe una cookie de sesión firmada (HttpOnly, 8 h). Nada viaja a la red ni cuesta.
+- **Vistas protegidas en el servidor** (`src/proxy.ts`): `/organizacion` exige una wallet registrada en `TAMBO_ORG_WALLETS` y `/fundacion` la wallet administradora del contrato del Sello o `TAMBO_FOUNDATION_ADDRESSES`.
+- **Recibo verificable** (`/recibo/[id]`): monto en pesos tal como lo eligió la persona, tasa usada, ritmo único y un QR que abre `/verificar/recibo/[hash]`, que consulta la transacción en Horizon testnet. También se verifica pegando el hash en `/verificar`.
+- **Mapa real** (`/mapa`): Leaflet con teselas de OpenStreetMap, limitado al Atlántico con el contorno del DANE 2018; cada organización es un tambor ilustrado que suena.
+- **Modo oscuro**: Sistema, Claro u Oscuro en Perfil. Se aplica antes de pintar para evitar el destello.
+- **Sin emojis**: iconos de línea propios y siete iconos ilustrados del Caribe en la entrada y los estados vacíos.
+
 ## Sello Renova en la cadena (Soroban)
 
 Contrato desplegado en **testnet**: `CC4BCIDWHJRKJD3NQWJIEIW6LLZRTKRGAT3FXV33DM2ZITUDJPBHPJN5` ([explorador](https://stellar.expert/explorer/testnet/contract/CC4BCIDWHJRKJD3NQWJIEIW6LLZRTKRGAT3FXV33DM2ZITUDJPBHPJN5))
